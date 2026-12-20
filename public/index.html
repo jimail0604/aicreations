@@ -88,9 +88,9 @@
       <div class="header__actions">
         <button class="btn btn--ghost btn--sm" type="button" id="header-login" data-open-login>Είσοδος Εταιρείας</button>
         <button class="account-btn" type="button" id="header-account" data-open-profile aria-haspopup="dialog" aria-label="Άνοιγμα dashboard εταιρικού προφίλ" hidden>
-          <span class="monogram monogram--sm" id="account-monogram">AR</span>
+          <span class="monogram monogram--sm" id="account-monogram">ΕΤ</span>
           <span class="account-btn__copy">
-            <strong id="account-name">ARCHETON Architects Μ.Ι.Κ.Ε.</strong>
+            <strong id="account-name">Εταιρικό προφίλ</strong>
             <span><svg class="icon icon--xs"><use href="#i-shield-check"/></svg><span id="account-meta">Επαληθευμένο email</span></span>
           </span>
           <svg class="icon account-btn__chevron"><use href="#i-chevron-down"/></svg>
@@ -183,27 +183,27 @@
                 <span class="micro-label">Δραστηριότητα δικτύου</span>
                 <span class="live-pill"><span class="live-pill__dot"></span>LIVE</span>
               </div>
-              <ul class="activity">
+              <ul class="activity" id="hero-activity">
                 <li class="activity__item">
-                  <span class="activity__icon activity__icon--navy"><svg class="icon"><use href="#i-lamp"/></svg></span>
-                  <span class="activity__body"><strong>Νέα αγγελία · Φωτισμός</strong><span>Studio K. Architects — Θεσσαλονίκη</span></span>
-                  <time>2′</time>
+                  <span class="activity__icon activity__icon--navy"><svg class="icon"><use href="#i-briefcase"/></svg></span>
+                  <span class="activity__body"><strong>Ανοιχτές αγγελίες</strong><span>Πραγματικά έργα από επαληθευμένες επιχειρήσεις</span></span>
+                  <time id="hero-stat-projects-time">LIVE</time>
                 </li>
                 <li class="activity__item">
-                  <span class="activity__icon activity__icon--brass"><svg class="icon"><use href="#i-euro"/></svg></span>
-                  <span class="activity__body"><strong>Προσφορά €12.400</strong><span>Μεταλλοκατασκευές · 3 νέες σήμερα</span></span>
-                  <time>8′</time>
+                  <span class="activity__icon activity__icon--brass"><svg class="icon"><use href="#i-send"/></svg></span>
+                  <span class="activity__body"><strong>Άμεσες προσφορές</strong><span>Επικοινωνία B2B χωρίς μεσάζοντες</span></span>
+                  <time>B2B</time>
                 </li>
                 <li class="activity__item">
                   <span class="activity__icon activity__icon--forest"><svg class="icon"><use href="#i-shield-check"/></svg></span>
-                  <span class="activity__body"><strong>Νέο επαληθευμένο μέλος</strong><span>ΞΥΛΟΣΥΝΘΕΣΗ — Αθήνα</span></span>
-                  <time>24′</time>
+                  <span class="activity__body"><strong>Επαληθευμένα μέλη</strong><span>Ενεργοποίηση με επιβεβαίωση email</span></span>
+                  <time>EMAIL</time>
                 </li>
               </ul>
               <div class="network-card__stats">
-                <div><strong>214</strong><span>ανοιχτά έργα</span></div>
-                <div><strong>1.284</strong><span>εταιρείες</span></div>
-                <div><strong>97%</strong><span>ολοκλήρωση</span></div>
+                <div><strong id="hero-stat-projects">0</strong><span>ανοιχτά έργα</span></div>
+                <div><strong id="hero-stat-companies">0</strong><span>εταιρείες</span></div>
+                <div><strong id="hero-stat-offers">0</strong><span>προσφορές</span></div>
               </div>
             </div>
 
@@ -221,9 +221,9 @@
             <span class="metric__note">Ενεργοποίηση με 6ψήφιο κωδικό</span>
           </div>
           <div class="metric">
-            <span class="metric__value">48<span>ω</span></span>
-            <span class="metric__label">Άμεσες B2B Προσφορές</span>
-            <span class="metric__note">Μέσος χρόνος πρώτης ανταπόκρισης</span>
+            <span class="metric__value">24<span>/7</span></span>
+            <span class="metric__label">Διαθέσιμη Πλατφόρμα</span>
+            <span class="metric__note">Αγγελίες και προσφορές online συνεχώς</span>
           </div>
           <div class="metric">
             <span class="metric__value">0<span>%</span></span>
@@ -307,7 +307,7 @@
             <p class="section-sub">Αρχιτεκτονικά γραφεία, κατασκευαστικές, βιοτεχνίες και εξειδικευμένα εργαστήρια με πιστοποιημένη επαγγελματική δραστηριότητα σε όλη την Ελλάδα.</p>
           </div>
           <div class="directory-count reveal">
-            <span class="directory-count__value">1.284</span>
+            <span class="directory-count__value" id="directory-count-value">0</span>
             <span class="directory-count__label">επαληθευμένες<br>επιχειρήσεις στο δίκτυο</span>
           </div>
         </div>
@@ -468,10 +468,10 @@
       <form class="dialog__form" id="post-form" novalidate>
         <div class="dialog__body">
           <div class="poster-identity">
-            <span class="monogram monogram--sm" id="poster-initials">AR</span>
+            <span class="monogram monogram--sm" id="poster-initials">ΕΤ</span>
             <div class="poster-identity__body">
               <span class="poster-identity__label">Δημοσιεύετε ως</span>
-              <strong id="poster-company">ARCHETON Architects Μ.Ι.Κ.Ε.</strong>
+              <strong id="poster-company">Εταιρικό προφίλ</strong>
               <span class="verified-inline"><svg class="icon icon--xs"><use href="#i-shield-check"/></svg><span id="poster-vat">Επαληθευμένο email επιχείρησης</span></span>
             </div>
             <span class="poster-identity__badge"><svg class="icon icon--xs"><use href="#i-lock"/></svg>B2B μόνο</span>
@@ -681,7 +681,7 @@
         <span class="success-mark"><svg class="icon"><use href="#i-check"/></svg></span>
         <span class="eyebrow">Επιτυχής σύνδεση</span>
         <h3>Καλώς ήρθατε.</h3>
-        <p>Συνδεθήκατε ως <strong id="login-success-company">ARCHETON Architects Μ.Ι.Κ.Ε.</strong> με επαληθευμένο email.</p>
+        <p>Συνδεθήκατε ως <strong id="login-success-company">Εταιρικό προφίλ</strong> με επαληθευμένο email.</p>
         <button class="btn btn--primary" type="button" id="login-continue">Συνέχεια στην πλατφόρμα<svg class="icon"><use href="#i-arrow-right"/></svg></button>
       </div>
     </div>
@@ -709,7 +709,7 @@
           <div class="form-grid">
             <div class="field field--full">
               <label class="label" for="reg-company">Επωνυμία Εταιρείας <span class="label__req">*</span></label>
-              <input class="input" id="reg-company" type="text" maxlength="120" placeholder="π.χ. ARCHETON Architects Μ.Ι.Κ.Ε." autocomplete="organization">
+              <input class="input" id="reg-company" type="text" maxlength="120" placeholder="π.χ. Εταιρικό προφίλ" autocomplete="organization">
               <p class="field__error" id="reg-company-error"></p>
             </div>
             <div class="field">
@@ -837,10 +837,10 @@
 
       <div class="profile-dashboard">
         <section class="profile-hero" aria-label="Σύνοψη εταιρικού προφίλ">
-          <span class="monogram" id="profile-monogram">AR</span>
+          <span class="monogram" id="profile-monogram">ΕΤ</span>
           <div class="profile-hero__body">
             <div class="profile-hero__title">
-              <h3 id="profile-display-name">ARCHETON Architects Μ.Ι.Κ.Ε.</h3>
+              <h3 id="profile-display-name">Εταιρικό προφίλ</h3>
               <span class="verified-inline"><svg class="icon icon--xs"><use href="#i-shield-check"/></svg>Email επαληθευμένο</span>
             </div>
             <p id="profile-display-sector">Αρχιτεκτονικό γραφείο · Θεσσαλονίκη</p>
