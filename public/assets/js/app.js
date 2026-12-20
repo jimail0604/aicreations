@@ -139,333 +139,30 @@
     renovation: { label: 'Ανακαινίσεις / Εργολαβίες', icon: 'building' },
   };
 
-  const companies = [
-    {
-      id: 'fos',
-      name: 'ΦΩΣ & ΜΟΡΦΗ',
-      monogram: 'ΦΜ',
-      field: 'Κατασκευή φωτιστικών',
-      sector: 'Φωτιστικά & αρχιτεκτονικός φωτισμός',
-      city: 'Θεσσαλονίκη',
-      taxId: '8021 4•• 9',
-      eco: true,
-      projectsCount: 64,
-      since: 2020,
-      response: '2 ώρες',
-      repeatRate: '78%',
-      description: 'Εξειδικευμένο εργαστήριο κατασκευής custom φωτιστικών για ξενοδοχεία, εστιατόρια και αρχιτεκτονικά έργα. Συνδυάζουμε μέταλλο, γυαλί και φωτεινές πηγές υψηλής απόδοσης.',
-      tags: ['Custom φωτιστικά', 'Μέταλλο & ορείχαλκος', 'LED', 'Εγκατάσταση'],
-      certifications: ['ISO 9001', 'EN 60598', 'Eco-Verified υλικά'],
-      samples: [
-        { title: 'Φωτιστικά σειράς «Aegean» για resort 5*', meta: '42 τεμάχια · Χαλκιδική', year: '2025' },
-        { title: 'Κρεμαστά φωτιστικά εστιατορίου', meta: '18 τεμάχια · Θεσσαλονίκη', year: '2024' },
-        { title: 'Custom επιτοίχια ξενοδοχείου', meta: '42 δωμάτια · Κρήτη', year: '2024' },
-      ],
-    },
-    {
-      id: 'xylo',
-      name: 'ΞΥΛΟΣΥΝΘΕΣΗ',
-      monogram: 'ΞΣ',
-      field: 'CNC ξυλουργική & custom επίπλωση',
-      sector: 'Ψηφιακή ξυλουργική & έπιπλα',
-      city: 'Αθήνα',
-      taxId: '8034 7•• 5',
-      eco: true,
-      projectsCount: 87,
-      since: 2019,
-      response: '2 ώρες',
-      repeatRate: '71%',
-      description: 'Μονάδα ψηφιακής ξυλουργικής με CNC κατεργασία πέντε αξόνων, για σύνθετες αρχιτεκτονικές επενδύσεις και custom έπιπλα υψηλών προδιαγραφών.',
-      tags: ['CNC κατεργασία', 'Custom έπιπλα', 'Δρυς & καπλαμάς', 'Χαμηλές εκπομπές'],
-      certifications: ['FSC® Chain of Custody', 'ISO 14001', 'Eco-Verified υλικά'],
-      samples: [
-        { title: 'Σουίτες boutique ξενοδοχείου', meta: '28 μονάδες · Μύκονος', year: '2025' },
-        { title: 'Επένδυση εστιατορίου με δρυ', meta: '160 τ.μ. · Αθήνα', year: '2024' },
-        { title: 'Γραμμές παραγωγής επίπλων', meta: 'Σειρά 120 τεμ. · Πάτρα', year: '2023' },
-      ],
-    },
-    {
-      id: 'studio-k',
-      name: 'Studio K. Architects',
-      monogram: 'SK',
-      field: 'Αρχιτεκτονικό γραφείο',
-      sector: 'Αρχιτεκτονική μελέτη & επίβλεψη',
-      city: 'Θεσσαλονίκη',
-      taxId: '8012 4•• 9',
-      eco: false,
-      projectsCount: 32,
-      since: 2021,
-      response: '1 ώρα',
-      repeatRate: '84%',
-      description: 'Αρχιτεκτονικό γραφείο με έμφαση στα φιλοξενία, τον πολιτισμό και την προσαρμοσμένη κατοικία. Αναλαμβάνουμε μελέτη, επίβλεψη και συντονισμό εξειδικευμένων συνεργατών.',
-      tags: ['Αρχιτεκτονική μελέτη', 'Εσωτερικοί χώροι', 'Επίβλεψη έργου', 'Hospitality'],
-      certifications: ['Μητρώο ΤΕΕ', 'ISO 9001'],
-      samples: [
-        { title: 'Boutique ξενοδοχείο 24 δωματίων', meta: 'Μελέτη & επίβλεψη · Θεσσαλονίκη', year: '2025' },
-        { title: 'Ιδιωτική κατοικία στον Πηλιο', meta: '320 τ.μ. · Πήλιο', year: '2024' },
-        { title: 'Ανακαίνιση γραφείων τεχνολογίας', meta: '580 τ.μ. · Θεσσαλονίκη', year: '2023' },
-      ],
-    },
-    {
-      id: 'lithos',
-      name: 'ΠΕΤΡΑ ΠΕΛΙΟΥ',
-      monogram: 'ΠΠ',
-      field: 'Επεξεργασία μαρμάρου & φυσικής πέτρας',
-      sector: 'Μάρμαρο, πέτρα & CNC κοπή',
-      city: 'Βόλος',
-      taxId: '8046 2•• 1',
-      eco: true,
-      projectsCount: 120,
-      since: 2018,
-      response: '4 ώρες',
-      repeatRate: '69%',
-      description: 'Καθετοποιημένη επεξεργασία μαρμάρου και φυσικής πέτρας με CNC κοπή, νερού υψηλής πίεσης και φινιρίσματα ακριβείας για έργα σε όλη την Ελλάδα.',
-      tags: ['Μάρμαρο', 'CNC κοπή', 'Φινιρίσματα', 'Πανελλαδική παράδοση'],
-      certifications: ['ISO 9001', 'CE marking', 'Eco-Verified υλικά'],
-      samples: [
-        { title: 'Μπάνια boutique resort', meta: '12 μπάνια · Κρήτη', year: '2025' },
-        { title: 'Δάπεδα ξενοδοχείου', meta: '1.450 τ.μ. · Χαλκιδική', year: '2024' },
-        { title: 'Πάγκοι εστίασης', meta: 'Διονυσιακό μάρμαρο · Αθήνα', year: '2024' },
-      ],
-    },
-    {
-      id: 'ergon',
-      name: 'ΕΡΓΟΝ Κατασκευαστική Α.Ε.',
-      monogram: 'ΕΡ',
-      field: 'Κατασκευαστική εταιρεία',
-      sector: 'Δημόσια & ιδιωτικά τεχνικά έργα',
-      city: 'Αθήνα',
-      taxId: '8008 9•• 3',
-      eco: false,
-      projectsCount: 118,
-      since: 2016,
-      response: '3 ώρες',
-      repeatRate: '81%',
-      description: 'Κατασκευαστική εταιρεία με πιστοποιημένες μονάδες παραγωγής και εμπειρία σε τεχνικά έργα, αναστηλώσεις και ειδικές μεταλλικές κατασκευές.',
-      tags: ['Τεχνικά έργα', 'Μεταλλικές κατασκευές', 'Αναστηλώσεις', 'EN 1090'],
-      certifications: ['EN 1090-2', 'ISO 9001', 'ISO 45001'],
-      samples: [
-        { title: 'Αποκατάσταση διατηρητέου κτιρίου', meta: '2.400 τ.μ. · Αθήνα', year: '2025' },
-        { title: 'Μεταλλική κατασκευή εμπορικού κέντρου', meta: 'Αθήνα', year: '2024' },
-      ],
-    },
-    {
-      id: 'milano',
-      name: 'MILANO CONTRACT',
-      monogram: 'MC',
-      field: 'Κατασκευές εσωτερικών χώρων',
-      sector: 'Interior contracting & fit-out',
-      city: 'Αθήνα',
-      taxId: '8055 1•• 8',
-      eco: true,
-      projectsCount: 46,
-      since: 2017,
-      response: '2 ώρες',
-      repeatRate: '74%',
-      description: 'Εταιρεία fit-out με εξειδίκευση σε ξενοδοχεία και χώρους εστίασης. Συντονίζει όλες τις ειδικότητες και αναθέτει εξειδικευμένα τμήματα παραγωγής σε επαληθευμένους συνεργάτες.',
-      tags: ['Interior fit-out', 'Ξενοδοχεία', 'Εστίαση', 'Project management'],
-      certifications: ['ISO 9001', 'ISO 14001'],
-      samples: [
-        { title: 'Σουίτες boutique ξενοδοχείου', meta: '28 σουίτες · Θεσσαλονίκη', year: '2025' },
-        { title: 'Εστιατόριο 180 θέσεων', meta: 'Αθήνα', year: '2024' },
-      ],
-    },
-    {
-      id: 'domi',
-      name: 'ΔΟΜΗ Group',
-      monogram: 'ΔΓ',
-      field: 'Ανακαινίσεις & εργολαβίες',
-      sector: 'Εμπορικοί χώροι & εργολαβίες',
-      city: 'Αθήνα',
-      taxId: '8019 6•• 7',
-      eco: false,
-      projectsCount: 74,
-      since: 2014,
-      response: '3 ώρες',
-      repeatRate: '76%',
-      description: 'Γενικές εργολαβίες ανακαίνισης εμπορικών και επαγγελματικών χώρων, με ολοκληρωμένη διαχείριση χρονοδιαγράμματος, προμηθειών και υπεργολάβων.',
-      tags: ['Γενική εργολαβία', 'Commercial fit-out', 'Η/Μ', 'Χρονοδιάγραμμα'],
-      certifications: ['ISO 9001', 'Πτυχίο ΜΕΔΕ'],
-      samples: [
-        { title: 'Ανακαίνιση lobby εμπορικού κέντρου', meta: '320 τ.μ. · Αθήνα', year: '2025' },
-        { title: 'Ανακαίνιση γραφείων 1.100 τ.μ.', meta: 'Μαρούσι', year: '2024' },
-      ],
-    },
-  ];
+  const companies = [];
 
   const demoCompany = {
     id: 'demo',
-    name: 'ARCHETON Architects Μ.Ι.Κ.Ε.',
-    monogram: 'AR',
-    field: 'Αρχιτεκτονική & κατασκευή',
-    city: 'Θεσσαλονίκη',
-    taxId: '8017 4•• 2',
+    name: 'Επαληθευμένη επιχείρηση',
+    monogram: 'ΕΤ',
+    field: 'B2B επιχείρηση',
+    sector: 'B2B επιχείρηση',
+    city: 'Ελλάδα',
+    taxId: '',
     eco: false,
-    projectsCount: 18,
-    since: 2022,
-    response: '1 ώρα',
-    repeatRate: '80%',
-    description: 'Αρχιτεκτονικό γραφείο με δραστηριότητα σε φιλοξενία και εμπορικούς χώρους.',
-    tags: ['Αρχιτεκτονική', 'Κατασκευή'],
-    certifications: ['Μητρώο ΤΕΕ'],
+    projectsCount: 0,
+    since: new Date().getFullYear(),
+    response: '—',
+    repeatRate: '—',
+    description: '',
+    tags: [],
+    certifications: ['Επαληθευμένο email'],
     samples: [],
   };
 
-  const projectSeeds = [
-    {
-      id: 'ER-2026-0261',
-      companyId: 'studio-k',
-      category: 'lighting',
-      title: 'Κατασκευή 45 custom μεταλλικών φωτιστικών για boutique ξενοδοχείο',
-      summary: 'Ζητούμε εξειδικευμένο κατασκευαστή για 45 επιτοίχια φωτιστικά από ανοξείδωτο χάλυβα με επίχρυσες λεπτομέρειες, για boutique ξενοδοχείο 24 δωματίων στη Θεσσαλονίκη.',
-      details: 'Η μελέτη περιλαμβάνει 45 επιτοίχια φωτιστικά σώματα τριών τυπολογιών για δωμάτια και κοινόχρηστους χώρους. Απαιτείται πιστή εφαρμογή των σχεδίων, δείγμα έγκρισης πριν από την παραγωγή και παράδοση σε δύο φάσεις. Η τελική εγκατάσταση θα γίνει από τον ανάδοχο ηλεκτρολόγο της εταιρείας μας.',
-      requirements: [
-        'Κατασκευή από ανοξείδωτο χάλυβα AISI 304, πάχους 1,5 mm',
-        'Φινίρισμα brushed με επιχρυσωμένες λεπτομέρειες',
-        'Φωτεινή πηγή LED 2700K, IP44, οδηγός DALI',
-        'Δείγμα πρωτοτύπου προς έγκριση πριν την παραγωγή',
-        'Παράδοση σε δύο φάσεις: 25 + 20 τεμάχια',
-      ],
-      materials: 'Ανοξείδωτος χάλυβας AISI 304, ορείχαλκος, LED 2700K, IP44',
-      materialsList: ['AISI 304', 'Επιχρυσωμένος ορείχαλκος', 'LED 2700K', 'IP44', 'DALI'],
-      attachments: [
-        { name: 'Σχέδια_CAD.dwg', size: '4,2 MB' },
-        { name: 'Προδιαγραφές.pdf', size: '1,1 MB' },
-      ],
-      budgetMin: 6000,
-      budgetMax: 8500,
-      deliveryWeeks: 4,
-      deliveryDate: isoInDays(34),
-      bidsDeadline: isoInDays(7),
-      location: 'Θεσσαλονίκη',
-      eco: true,
-      offers: 3,
-      postedAt: now - 2 * DAY - 3 * 60 * 60 * 1000,
-      isNew: false,
-    },
-    {
-      id: 'ER-2026-0258',
-      companyId: 'ergon',
-      category: 'metal',
-      title: 'Μεταλλικό κιγκλίδωμα & σκάλα ασφαλείας σε διατηρητέο κτίριο γραφείων',
-      summary: 'Αποκατάσταση και κατασκευή νέου μεταλλικού κιγκλιδώματος σε κλίμακα και σκάλα ασφαλείας διατηρητέου κτιρίου γραφείων, με συγκολλήσεις κατά EN 1090.',
-      details: 'Το έργο αφορά την κατασκευή και τοποθέτηση κιγκλιδώματος μήκους 48 μέτρων, σκάλας ασφαλείας και προστατευτικών στοιχείων σε διατηρητέο κτίριο. Απαιτείται συνεργασία με την επίβλεψη για τις λεπτομέρειες στήριξης και μελέτη αντιδιαβρωτικής προστασίας.',
-      requirements: [
-        'Συγκολλήσεις πιστοποιημένες κατά EN 1090-2',
-        'Γαλβάνισμα εν θερμώ και powder coating RAL 7016',
-        'Στατική μελέτη και τεύχη υπολογισμών',
-        'Τοποθέτηση σε τρεις φάσεις λόγω λειτουργίας του κτιρίου',
-      ],
-      materials: 'Γαλβανισμένος χάλυβας, powder coating RAL 7016',
-      materialsList: ['Γαλβανισμένος χάλυβας', 'Powder coating', 'RAL 7016'],
-      attachments: [
-        { name: 'Δομικά_Σχέδια.dwg', size: '7,8 MB' },
-        { name: 'Τεχνική_Περιγραφή.pdf', size: '840 KB' },
-      ],
-      budgetMin: 14000,
-      budgetMax: 19000,
-      deliveryWeeks: 6,
-      deliveryDate: isoInDays(52),
-      bidsDeadline: isoInDays(5),
-      location: 'Αθήνα',
-      eco: false,
-      offers: 7,
-      postedAt: now - DAY - 2 * 60 * 60 * 1000,
-      isNew: false,
-    },
-    {
-      id: 'ER-2026-0254',
-      companyId: 'milano',
-      category: 'wood',
-      title: 'Ξυλουργική κατασκευή 28 custom μονάδων αποθήκευσης για σουίτες ξενοδοχείου',
-      summary: 'Αναζητούμε CNC ξυλουργική μονάδα για 28 προσαρμοσμένες μονάδες αποθήκευσης και επενδύσεις δρυός σε σουίτες boutique ξενοδοχείου.',
-      details: 'Περιλαμβάνονται 28 μονάδες ντουλαπιών με εσωτερική διαρρύθμιση, επένδυση τοίχου κεφαλής κλίνης και ειδικές κατασκευές για mini bar. Τα υλικά και τα φινιρίσματα πρέπει να πληρούν τις προδιαγραφές χαμηλών εκπομπών του έργου.',
-      requirements: [
-        'CNC κοπή και ταινία ακριβείας σε επένδυση δρυός',
-        'Πιστοποιημένα MDF E1 / E0 και βερνίκια χαμηλών εκπομπών VOC',
-        'Μεταλλικά εξαρτήματα μαλακού κλεισίματος',
-        'Συσκευασία και παράδοση ανά σουίτα με σήμανση',
-      ],
-      materials: 'Δρυς, καπλαμάς, MDF E0, βερνίκια χαμηλών εκπομπών VOC',
-      materialsList: ['Δρυς', 'Καπλαμάς', 'MDF E0', 'VOC-free βερνίκι'],
-      attachments: [
-        { name: 'Τεχνικά_Σχέδια_Σουιτών.pdf', size: '3,6 MB' },
-        { name: 'Φωτογραφίες_Χώρου.zip', size: '12,4 MB' },
-      ],
-      budgetMin: 9500,
-      budgetMax: 12000,
-      deliveryWeeks: 5,
-      deliveryDate: isoInDays(42),
-      bidsDeadline: isoInDays(11),
-      location: 'Θεσσαλονίκη',
-      eco: true,
-      offers: 2,
-      postedAt: now - 4 * DAY,
-      isNew: false,
-    },
-    {
-      id: 'ER-2026-0249',
-      companyId: 'studio-k',
-      category: 'marble',
-      title: 'Προμήθεια & φινίρισμα μαρμάρου για 12 μπάνια σε boutique resort',
-      summary: 'Προμήθεια, κοπή και φινίρισμα διονυσιακού μαρμάρου για 12 μπάνια boutique resort στην Κρήτη, με παράδοση σε τρεις φάσεις.',
-      details: 'Αναζητούμε συνεργάτη για την προμήθεια, κοπή και φινίρισμα μαρμάρου σε πάγκους, επενδύσεις και δάπεδα 12 μπάνιων. Ο χώρος βρίσκεται στην Κρήτη και η τοποθέτηση θα γίνει από τον τοπικό ανάδοχο. Απαιτούνται δείγματα υλικού και φινιρίσματος πριν την τελική παραγγελία.',
-      requirements: [
-        'Διονυσιακό μάρμαρο, φινίρισμα honed',
-        'Ακρίβεια κοπής ±1 mm και επεξεργασία άκρων',
-        'Στεγανοποίηση και κατάλληλα συγκολλητικά για υγρούς χώρους',
-        'Παράδοση σε τρεις φάσεις των 4 μπάνιων',
-      ],
-      materials: 'Διονυσιακό μάρμαρο, φινίρισμα honed, προϊόντα στεγανοποίησης',
-      materialsList: ['Διονυσιακό μάρμαρο', 'Honed φινίρισμα', 'Στεγανοποιητικά χαμηλών VOC'],
-      attachments: [
-        { name: 'Κατόψεις_Μπάνιων.pdf', size: '5,1 MB' },
-        { name: 'Πίνακας_Ποσοτήτων.xlsx', size: '380 KB' },
-      ],
-      budgetMin: 22000,
-      budgetMax: 28000,
-      deliveryWeeks: 8,
-      deliveryDate: isoInDays(64),
-      bidsDeadline: isoInDays(9),
-      location: 'Όλη η Ελλάδα',
-      eco: true,
-      offers: 5,
-      postedAt: now - 6 * 60 * 60 * 1000,
-      isNew: false,
-    },
-    {
-      id: 'ER-2026-0241',
-      companyId: 'domi',
-      category: 'renovation',
-      title: 'Ανακαίνιση lobby 320 τ.μ. σε εμπορικό κέντρο — εργολαβία',
-      summary: 'Γενική εργολαβία ανακαίνισης lobby 320 τ.μ. με νέα δάπεδα, φωτισμό και έπιπλα υποδοχής, χωρίς διακοπή λειτουργίας του εμπορικού κέντρου.',
-      details: 'Το έργο περιλαμβάνει καθαιρέσεις, νέα δάπεδα, ψευδοροφές, φωτισμό, Η/Μ προσαρμογές και επίπλωση υποδοχής. Οι εργασίες θα εκτελεστούν σε νυχτερινές βάρδιες και τμηματικά, ώστε το εμπορικό κέντρο να παραμείνει σε λειτουργία.',
-      requirements: [
-        'Αδειοδοτημένος εργολάβος με εμπειρία σε ενεργά εμπορικά κέντρα',
-        'Νυχτερινές βάρδιες και αυστηρό χρονοδιάγραμμα 10 εβδομάδων',
-        'Συντονισμός Η/Μ και πυρασφάλειας',
-        'Ποινική ρήτρα παράδοσης και εγγύηση καλής εκτέλεσης',
-      ],
-      materials: 'Δάπεδα μεγάλης μορφής, ακουστικές ψευδοροφές, γραμμικός φωτισμός LED',
-      materialsList: ['Δάπεδα μεγάλης μορφής', 'Ακουστικές ψευδοροφές', 'Γραμμικός φωτισμός LED'],
-      attachments: [
-        { name: 'Χρονοδιάγραμμα.pdf', size: '2,2 MB' },
-        { name: 'Κατόψεις_Lobby.dwg', size: '9,6 MB' },
-      ],
-      budgetMin: 45000,
-      budgetMax: 60000,
-      deliveryWeeks: 10,
-      deliveryDate: isoInDays(78),
-      bidsDeadline: isoInDays(8),
-      location: 'Αθήνα',
-      eco: false,
-      offers: 11,
-      postedAt: now - 3 * DAY,
-      isNew: false,
-    },
-  ];
+  const projectSeeds = [];
 
-  const directoryIds = ['fos', 'xylo', 'studio-k', 'lithos'];
+  const directoryIds = [];
 
   const state = {
     category: 'all',
@@ -473,7 +170,7 @@
     eco: false,
     search: '',
     sort: 'newest',
-    projects: [...projectSeeds],
+    projects: [],
     saved: new Set(),
     bids: new Map(),
     postFiles: [],
@@ -493,7 +190,19 @@
   };
   let authReadyPromise = null;
 
-  const getCompany = (id) => companies.find((company) => company.id === id) || demoCompany;
+  const getCompany = (id) => companies.find((company) => company.id === id)
+    || (state.profile && `profile-${state.profile.id}` === id ? {
+      ...demoCompany,
+      id,
+      name: state.profile.companyName || demoCompany.name,
+      monogram: state.profile.initials || demoCompany.monogram,
+      field: state.profile.sector || demoCompany.field,
+      sector: state.profile.sector || demoCompany.sector,
+      city: state.profile.city || demoCompany.city,
+      taxId: state.profile.vatDisplay || '',
+      photoUrl: state.profile.photoUrl || '',
+      description: state.profile.description || '',
+    } : demoCompany);
   const categories = Object.entries(CATEGORIES);
   const projectsGrid = $('#projects-grid');
   const filterTabs = $('#filter-tabs');
@@ -523,6 +232,31 @@
   const mobileAccount = $('#mobile-account');
   const footerLogin = $('#footer-login');
   const footerAccount = $('#footer-account');
+  const heroStatProjects = $('#hero-stat-projects');
+  const heroStatCompanies = $('#hero-stat-companies');
+  const heroStatOffers = $('#hero-stat-offers');
+  const directoryCountValue = $('#directory-count-value');
+
+  function updateNetworkStats() {
+    const projects = Array.isArray(state.projects) ? state.projects : [];
+    const companyIds = new Set(
+      companies
+        .filter((company) => String(company.id).startsWith('profile-'))
+        .map((company) => company.id)
+    );
+    projects.forEach((project) => {
+      if (project && typeof project.companyId === 'string' && project.companyId.startsWith('profile-')) {
+        companyIds.add(project.companyId);
+      }
+    });
+    if (state.profile?.id) companyIds.add(`profile-${state.profile.id}`);
+    const companiesCount = companyIds.size;
+    const offersCount = projects.reduce((sum, project) => sum + (Number(project.offers) || 0), 0);
+    if (heroStatProjects) heroStatProjects.textContent = String(projects.length);
+    if (heroStatCompanies) heroStatCompanies.textContent = String(companiesCount);
+    if (heroStatOffers) heroStatOffers.textContent = String(offersCount);
+    if (directoryCountValue) directoryCountValue.textContent = String(companiesCount);
+  }
 
   /* ---------- Rendering: project feed ---------- */
 
@@ -601,7 +335,7 @@
         <div class="pc-top">
           <span class="tag-cat">${icon(category.icon)}${category.label}</span>
           <div class="pc-top__right">
-            ${project.isRemote ? '' : '<span class="pc-new pc-new--demo">ΕΝΔΕΙΚΤΙΚΟ</span>'}
+
             ${project.isNew ? '<span class="pc-new">ΝΕΟ</span>' : ''}
             <span class="pc-time">${relativeTime(project.postedAt)}</span>
             <button class="pc-save${saved ? ' is-saved' : ''}" type="button" data-save-project="${project.id}" aria-pressed="${saved}" aria-label="${saved ? 'Αφαίρεση από αποθηκευμένα' : 'Αποθήκευση έργου'}">
@@ -658,13 +392,25 @@
   }
 
   function emptyStateMarkup() {
-    return `
+    const hasFilters = state.category !== 'all' || state.location !== 'all' || state.eco || state.search.trim();
+    if (hasFilters) {
+      return `
       <div class="empty-state">
         <span class="empty-state__icon">${icon('search')}</span>
-        <h3>Δεν βρήκαμε έργα με αυτά τα φίλτρα.</h3>
-        <p>Δοκιμάστε διαφορετική κατηγορία ή περιοχή — ή δημοσιεύστε τη δική σας ανάγκη στο δίκτυο.</p>
+        <h3>Δεν βρέθηκαν έργα με αυτά τα φίλτρα.</h3>
+        <p>Δοκιμάστε διαφορετική κατηγορία ή περιοχή, ή καθαρίστε τα φίλτρα για να δείτε όλες τις διαθέσιμες αγγελίες.</p>
         <div class="empty-state__actions">
           <button class="btn btn--ghost btn--sm" type="button" data-clear-filters>Καθαρισμός φίλτρων</button>
+          <button class="btn btn--primary btn--sm" type="button" data-open-post>${icon('plus')}Δημοσίευση έργου</button>
+        </div>
+      </div>`;
+    }
+    return `
+      <div class="empty-state">
+        <span class="empty-state__icon">${icon('briefcase')}</span>
+        <h3>Δεν υπάρχουν ακόμη δημοσιευμένα έργα.</h3>
+        <p>Το δίκτυο είναι έτοιμο. Δημοσιεύστε το πρώτο έργο και λάβετε προσφορές από επαληθευμένες ελληνικές επιχειρήσεις.</p>
+        <div class="empty-state__actions">
           <button class="btn btn--primary btn--sm" type="button" data-open-post>${icon('plus')}Δημοσίευση έργου</button>
         </div>
       </div>`;
@@ -680,6 +426,8 @@
     } else {
       feedCountLabel.textContent = `από ${total} έργα`;
     }
+
+    updateNetworkStats();
 
     if (!filtered.length) {
       projectsGrid.innerHTML = emptyStateMarkup();
@@ -728,7 +476,14 @@
 
   /* ---------- Rendering: verified companies ---------- */
 
+  function companyProjectCount(companyId) {
+    return state.projects.filter((project) => project.companyId === companyId).length;
+  }
+
   function companyCardMarkup(company) {
+    const publishedCount = companyProjectCount(company.id);
+    const desc = (company.description || '').trim() || 'Επαληθευμένη επιχείρηση μέλος του δικτύου B2B ΕΡΓΟ // NETWORK.';
+    const tags = Array.isArray(company.tags) ? company.tags.slice(0, 3) : [];
     return `
       <article class="company-card">
         <div class="cc-top">
@@ -738,14 +493,14 @@
             ${company.eco ? `<span class="tag-eco">${icon('leaf')}Eco-Verified</span>` : ''}
           </div>
         </div>
-        <span class="cc-field">${escapeHtml(company.field)}</span>
+        <span class="cc-field">${escapeHtml(company.field || company.sector || 'B2B επιχείρηση')}</span>
         <h3 class="cc-name">${escapeHtml(company.name)}</h3>
-        <span class="cc-location">${icon('map-pin')}${escapeHtml(company.city)}</span>
-        <p class="cc-desc">${escapeHtml(company.description)}</p>
-        <div class="cc-tags">${company.tags.slice(0, 3).map((tag) => `<span class="cc-tag">${escapeHtml(tag)}</span>`).join('')}</div>
+        <span class="cc-location">${icon('map-pin')}${escapeHtml(company.city || 'Ελλάδα')}</span>
+        <p class="cc-desc">${escapeHtml(desc)}</p>
+        ${tags.length ? `<div class="cc-tags">${tags.map((tag) => `<span class="cc-tag">${escapeHtml(tag)}</span>`).join('')}</div>` : ''}
         <div class="cc-stats">
-          <div><strong>${company.projectsCount}</strong><span>ολοκληρωμένα έργα</span></div>
-          <div><strong>${escapeHtml(company.response)}</strong><span>μέση απόκριση</span></div>
+          <div><strong>${publishedCount}</strong><span>${publishedCount === 1 ? 'δημοσιευμένο έργο' : 'δημοσιευμένα έργα'}</span></div>
+          <div><strong>${escapeHtml(company.response || '—')}</strong><span>μέση απόκριση</span></div>
         </div>
         <button class="cc-cta" type="button" data-open-company="${company.id}">
           Προβολή Εταιρικού Προφίλ${icon('arrow-right')}
@@ -754,15 +509,30 @@
   }
 
   function renderCompanies() {
-    const registeredIds = companies
+    const registered = companies
       .filter((company) => String(company.id).startsWith('profile-'))
-      .map((company) => company.id);
-    const ids = [...new Set([...directoryIds, ...registeredIds])];
-    companiesGrid.innerHTML = ids
-      .map((id) => companies.find((company) => company.id === id))
-      .filter(Boolean)
-      .map(companyCardMarkup)
-      .join('');
+      .filter((company) => !state.profile || company.id !== `profile-${state.profile.id}`);
+
+    const visible = registered.slice();
+    if (state.profile) {
+      const ownId = `profile-${state.profile.id}`;
+      const own = companies.find((company) => company.id === ownId);
+      if (own) visible.unshift(own);
+    }
+
+    updateNetworkStats();
+
+    if (!visible.length) {
+      companiesGrid.innerHTML = `
+        <div class="empty-state">
+          <span class="empty-state__icon">${icon('users')}</span>
+          <h3>Οι επαληθευμένες εταιρείες θα εμφανιστούν εδώ.</h3>
+          <p>Μόλις μια επιχείρηση δημιουργήσει και επαληθεύσει το προφίλ της, θα εμφανίζεται αυτόματα στο δίκτυο συνεργατών.</p>
+        </div>`;
+      return;
+    }
+
+    companiesGrid.innerHTML = visible.map(companyCardMarkup).join('');
   }
 
   renderFilterTabs();
@@ -1506,14 +1276,17 @@
       const remote = (Array.isArray(payload?.projects) ? payload.projects : [])
         .map(hydrateRemoteProject)
         .filter(Boolean);
-      const remoteIds = new Set(remote.map((project) => project.id));
-      state.projects = [...remote, ...projectSeeds.filter((project) => !remoteIds.has(project.id))];
+      state.projects = remote;
       renderFilterTabs();
       renderProjects();
       renderCompanies();
       if (state.profile) renderProfileDashboard(state.profile);
     } catch (error) {
       console.warn('Projects could not be loaded:', error.message);
+      state.projects = [];
+      renderFilterTabs();
+      renderProjects();
+      renderCompanies();
     }
   }
 
@@ -2213,9 +1986,9 @@
           </div>
           <p class="cd-desc">${escapeHtml(company.description)}</p>
           <div class="cd-stats">
-            <div class="cd-stat"><strong>${company.projectsCount}</strong><span>ολοκληρωμένα έργα</span></div>
+            <div class="cd-stat"><strong>${companyProjectCount(company.id)}</strong><span>δημοσιευμένα έργα</span></div>
             <div class="cd-stat"><strong>${escapeHtml(company.repeatRate || '—')}</strong><span>επαναλαμβανόμενοι συνεργάτες</span></div>
-            <div class="cd-stat"><strong>${escapeHtml(company.response)}</strong><span>μέσος χρόνος απόκρισης</span></div>
+            <div class="cd-stat"><strong>${escapeHtml(company.response || '—')}</strong><span>μέσος χρόνος απόκρισης</span></div>
           </div>
         </header>
         <div class="cd-body">
@@ -2257,7 +2030,7 @@
   }
 
   function openCompanyDialog(companyId) {
-    const company = [...companies, demoCompany].find((item) => item.id === companyId);
+    const company = companies.find((item) => item.id === companyId) || (companyId === demoCompany.id ? demoCompany : null);
     if (!company) return;
     companyDialogContent.innerHTML = companyDialogMarkup(company);
     companyDialogContent.scrollTop = 0;
