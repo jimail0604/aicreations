@@ -3,14 +3,758 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#1E3A5F">
-  <title>B2B ΕΡΓΟ // NETWORK — Η ελληνική αγορά έργων & κατασκευών</title>
-  <meta name="description" content="Η πρώτη ελληνική B2B πλατφόρμα έργων και υπεργολαβιών. Δημοσιεύστε έργα ή υποβάλετε προσφορές — αποκλειστικά για επιχειρήσεις με επαληθευμένο email.">
+  <meta name="theme-color" content="#0057A8">
+  <title>BiToBi — Η ελληνική B2B αγορά έργων &amp; κατασκευών</title>
+  <meta name="description" content="Η πρώτη ελληνική B2B πλατφόρμα έργων και υπεργολαβιών BiToBi. Δημοσιεύστε έργα ή υποβάλετε προσφορές — αποκλειστικά για επιχειρήσεις με επαληθευμένο email.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,400..600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,400..600&family=Manrope:wght@600;700;800&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
+
+  <!-- BiToBi Design Override Layer — αλλάζει μόνο το οπτικό design χωρίς να πειράζει τη λειτουργικότητα -->
+  <style>
+    :root {
+      --btb-primary: #0057A8;
+      --btb-primary-hover: #004687;
+      --btb-primary-soft: rgba(0, 87, 168, 0.08);
+      --btb-eco: #00BFA5;
+      --btb-eco-ink: #008271;
+      --btb-eco-soft: rgba(0, 191, 165, 0.12);
+      --btb-sky: #38BDF8;
+      --btb-sky-soft: rgba(56, 189, 248, 0.14);
+      --btb-navy: #0B2545;
+      --btb-navy-elevated: #11325B;
+      --btb-navy-deep: #071A31;
+      --btb-bg: #F4F8FA;
+      --btb-surface: #FFFFFF;
+      --btb-border: rgba(11, 37, 69, 0.10);
+      --btb-border-strong: rgba(11, 37, 69, 0.18);
+      --btb-text: #0B2545;
+      --btb-text-muted: #4A607A;
+      --btb-font-display: "Manrope", "Inter", system-ui, sans-serif;
+      --btb-font-body: "Inter", system-ui, sans-serif;
+      --btb-font-mono: "Roboto Mono", ui-monospace, monospace;
+      --btb-shadow-sm: 0 2px 10px rgba(11, 37, 69, 0.05);
+      --btb-shadow-md: 0 12px 32px rgba(11, 37, 69, 0.08);
+      --btb-shadow-lg: 0 24px 60px rgba(11, 37, 69, 0.12);
+
+      /* Ενημέρωση κοινών tokens σε περίπτωση που χρησιμοποιούνται από το styles.css */
+      --bg: var(--btb-bg);
+      --surface: var(--btb-surface);
+      --text: var(--btb-text);
+      --muted: var(--btb-text-muted);
+      --border: var(--btb-border);
+      --primary: var(--btb-primary);
+      --navy: var(--btb-navy);
+      --accent: var(--btb-eco);
+      --brass: var(--btb-eco);
+      --forest: var(--btb-eco-ink);
+    }
+
+    ::selection {
+      background: rgba(0, 191, 165, 0.24);
+      color: var(--btb-navy);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--btb-font-body);
+      color: var(--btb-text);
+      background: var(--btb-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .section-title, .hero__title, .metric__value, .directory-count__value {
+      font-family: var(--btb-font-display);
+      letter-spacing: -0.025em;
+    }
+
+    .eyebrow__index,
+    .hero__coord,
+    .plan-card__head,
+    .plan-card__foot,
+    .step__num,
+    .micro-label,
+    .live-pill,
+    .topbar__lang,
+    .footer__lang,
+    .char-count,
+    .success-ref strong,
+    #hero-activity time {
+      font-family: var(--btb-font-mono);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--btb-sky);
+      outline-offset: 2px;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: var(--btb-navy);
+      color: rgba(244, 248, 250, 0.86);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+    }
+
+    .topbar__dot {
+      background: var(--btb-eco);
+      box-shadow: 0 0 0 4px rgba(0, 191, 165, 0.2);
+    }
+
+    .topbar__slash {
+      color: var(--btb-sky);
+      opacity: 0.7;
+    }
+
+    .topbar__link {
+      color: rgba(244, 248, 250, 0.88);
+    }
+
+    .topbar__link:hover {
+      color: var(--btb-sky);
+    }
+
+    .topbar__lang {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--btb-sky);
+      border-radius: 6px;
+    }
+
+    /* Frosted Sticky Header */
+    .site-header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--btb-border);
+    }
+
+    /* BiToBi Brand & Official SVG Logo */
+    .brand__mark {
+      width: 46px;
+      height: 33px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand__overline {
+      font-family: var(--btb-font-mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--btb-text-muted);
+      text-transform: uppercase;
+    }
+
+    .brand__name {
+      font-family: var(--btb-font-display);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      font-size: 1.28rem;
+    }
+
+    .bitobi-bi {
+      color: var(--btb-primary);
+    }
+
+    .bitobi-to {
+      color: var(--btb-eco);
+    }
+
+    /* Επίσημο λογότυπο πάνω σε λευκή βάση στο σκούρο footer για αναλλοίωτα χρώματα */
+    .brand--footer .brand__mark {
+      background: #FFFFFF;
+      width: 62px;
+      height: 45px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      box-sizing: border-box;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .brand--footer .brand__overline {
+      color: var(--btb-sky);
+    }
+
+    .brand--footer .bitobi-bi {
+      color: #FFFFFF;
+    }
+
+    .brand--footer .bitobi-to {
+      color: var(--btb-eco);
+    }
+
+    /* Navigation */
+    .nav-link {
+      color: var(--btb-text-muted);
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--btb-primary);
+    }
+
+    .nav-link.is-active {
+      color: var(--btb-primary);
+    }
+
+    .nav-link.is-active::after {
+      background: linear-gradient(90deg, var(--btb-primary), var(--btb-eco));
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--btb-font-body);
+      font-weight: 600;
+      border-radius: 10px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .btn--primary {
+      background: var(--btb-primary);
+      color: #FFFFFF;
+      border-color: var(--btb-primary);
+      box-shadow: 0 4px 14px rgba(0, 87, 168, 0.22);
+    }
+
+    .btn--primary:hover {
+      background: var(--btb-primary-hover);
+      border-color: var(--btb-primary-hover);
+      box-shadow: 0 8px 22px rgba(0, 87, 168, 0.30);
+      transform: translateY(-1px);
+    }
+
+    .btn--outline {
+      background: #FFFFFF;
+      color: var(--btb-navy);
+      border-color: var(--btb-border-strong);
+    }
+
+    .btn--outline:hover {
+      border-color: var(--btb-primary);
+      color: var(--btb-primary);
+      background: var(--btb-primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .btn--ghost {
+      color: var(--btb-navy);
+    }
+
+    .btn--ghost:hover {
+      color: var(--btb-primary);
+      background: var(--btb-primary-soft);
+    }
+
+    .btn--light {
+      background: var(--btb-eco);
+      color: var(--btb-navy-deep);
+      border-color: var(--btb-eco);
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0, 191, 165, 0.26);
+    }
+
+    .btn--light:hover {
+      background: #00D2B5;
+      border-color: #00D2B5;
+      transform: translateY(-1px);
+    }
+
+    .btn--ghost-light {
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn--ghost-light:hover {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--btb-sky);
+      color: #FFFFFF;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      background-color: var(--btb-bg);
+      background-image:
+        radial-gradient(62% 55% at 86% 18%, rgba(0, 191, 165, 0.11) 0%, transparent 65%),
+        radial-gradient(50% 45% at 14% 24%, rgba(0, 87, 168, 0.09) 0%, transparent 68%),
+        linear-gradient(rgba(11, 37, 69, 0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(11, 37, 69, 0.032) 1px, transparent 1px);
+      background-size: auto, auto, 48px 48px, 48px 48px;
+      border-bottom: 1px solid var(--btb-border);
+    }
+
+    .hero__coord {
+      color: rgba(11, 37, 69, 0.36);
+    }
+
+    .pill {
+      background: #FFFFFF;
+      color: var(--btb-primary);
+      border: 1px solid rgba(0, 87, 168, 0.18);
+      box-shadow: var(--btb-shadow-sm);
+    }
+
+    .pill__dot {
+      background: var(--btb-eco);
+    }
+
+    .hero__title {
+      color: var(--btb-navy);
+    }
+
+    .hero__accent {
+      background: linear-gradient(110deg, var(--btb-primary) 0%, #0082B3 52%, var(--btb-eco) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero__or {
+      color: var(--btb-eco-ink);
+    }
+
+    .hero__sub {
+      color: var(--btb-text-muted);
+    }
+
+    .hero__micro {
+      color: var(--btb-text-muted);
+    }
+
+    /* Hero Cards */
+    .plan-card {
+      background: #FFFFFF;
+      border: 1px solid var(--btb-border);
+      border-top: 3px solid var(--btb-primary);
+      box-shadow: var(--btb-shadow-md);
+      border-radius: 16px;
+    }
+
+    .plan-card__head,
+    .plan-card__foot {
+      color: var(--btb-text-muted);
+      border-color: var(--btb-border);
+    }
+
+    .plan-card__drawing {
+      color: var(--btb-navy);
+    }
+
+    .network-card {
+      background: #FFFFFF;
+      border: 1px solid var(--btb-border);
+      border-top: 3px solid var(--btb-eco);
+      box-shadow: var(--btb-shadow-lg);
+      border-radius: 16px;
+    }
+
+    .live-pill {
+      background: var(--btb-eco-soft);
+      color: var(--btb-eco-ink);
+      border: 1px solid rgba(0, 191, 165, 0.28);
+    }
+
+    .live-pill__dot,
+    .live-status__dot {
+      background: var(--btb-eco);
+      box-shadow: 0 0 0 4px rgba(0, 191, 165, 0.22);
+    }
+
+    .activity__icon--navy {
+      background: var(--btb-primary-soft);
+      color: var(--btb-primary);
+    }
+
+    .activity__icon--brass {
+      background: var(--btb-sky-soft);
+      color: #0284C7;
+    }
+
+    .activity__icon--forest {
+      background: var(--btb-eco-soft);
+      color: var(--btb-eco-ink);
+    }
+
+    .network-card__stats {
+      background: var(--btb-bg);
+      border-top: 1px solid var(--btb-border);
+      border-radius: 0 0 14px 14px;
+    }
+
+    .network-card__stats strong {
+      font-family: var(--btb-font-display);
+      color: var(--btb-primary);
+    }
+
+    .verified-chip {
+      background: var(--btb-navy);
+      color: #FFFFFF;
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      box-shadow: var(--btb-shadow-md);
+      border-radius: 12px;
+    }
+
+    .verified-chip small {
+      color: rgba(244, 248, 250, 0.72);
+    }
+
+    .verified-chip__seal {
+      background: var(--btb-eco);
+      color: var(--btb-navy-deep);
+    }
+
+    /* Metrics Strip */
+    .metrics {
+      background: #FFFFFF;
+      border: 1px solid var(--btb-border);
+      border-radius: 16px;
+      box-shadow: var(--btb-shadow-sm);
+    }
+
+    .metric + .metric {
+      border-color: var(--btb-border);
+    }
+
+    .metric__value {
+      color: var(--btb-navy);
+    }
+
+    .metric__value span {
+      color: var(--btb-eco);
+    }
+
+    .metric__label {
+      color: var(--btb-primary);
+    }
+
+    .metric__note {
+      color: var(--btb-text-muted);
+    }
+
+    /* Sections & Eyebrows */
+    .projects {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--btb-border);
+    }
+
+    .directory {
+      background: var(--btb-bg);
+    }
+
+    .eyebrow {
+      color: var(--btb-primary);
+    }
+
+    .eyebrow__index {
+      color: var(--btb-eco-ink);
+    }
+
+    .eyebrow__rule {
+      background: linear-gradient(90deg, var(--btb-primary), var(--btb-eco));
+    }
+
+    .section-title {
+      color: var(--btb-navy);
+    }
+
+    .section-sub {
+      color: var(--btb-text-muted);
+    }
+
+    .live-status {
+      color: var(--btb-eco-ink);
+    }
+
+    .link-arrow {
+      color: var(--btb-primary);
+    }
+
+    .link-arrow:hover {
+      color: var(--btb-eco-ink);
+    }
+
+    /* Filter Panel & Inputs */
+    .filter-panel {
+      background: var(--btb-bg);
+      border: 1px solid var(--btb-border);
+      border-radius: 16px;
+    }
+
+    .filter-tabs button.is-active,
+    .filter-tab.is-active {
+      background: var(--btb-primary);
+      color: #FFFFFF;
+      border-color: var(--btb-primary);
+    }
+
+    .search-field,
+    .select-field,
+    .sort-field select,
+    .input {
+      background-color: #FFFFFF;
+      border-color: var(--btb-border-strong);
+      color: var(--btb-navy);
+      border-radius: 10px;
+    }
+
+    .input:focus,
+    .search-field:focus-within,
+    .select-field:focus-within {
+      border-color: var(--btb-primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+    }
+
+    .eco-check input:checked + .eco-check__box,
+    .consent input:checked + .consent__box,
+    .checkline input:checked + .checkline__box {
+      background: var(--btb-eco);
+      border-color: var(--btb-eco);
+      color: var(--btb-navy-deep);
+    }
+
+    .switch input:checked + .switch__track {
+      background: var(--btb-eco);
+    }
+
+    .directory-count {
+      background: #FFFFFF;
+      border: 1px solid var(--btb-border);
+      border-left: 4px solid var(--btb-eco);
+      border-radius: 14px;
+      box-shadow: var(--btb-shadow-sm);
+    }
+
+    .directory-count__value {
+      color: var(--btb-primary);
+    }
+
+    /* How It Works — Deep Navy Architectural Section */
+    .how {
+      background: linear-gradient(155deg, var(--btb-navy) 0%, #0D2D52 60%, #08203B 100%);
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .how__pattern {
+      background-image:
+        radial-gradient(50% 50% at 90% 10%, rgba(0, 191, 165, 0.16) 0%, transparent 65%),
+        radial-gradient(45% 45% at 10% 90%, rgba(56, 189, 248, 0.12) 0%, transparent 65%),
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: auto, auto, 48px 48px, 48px 48px;
+    }
+
+    .eyebrow--light {
+      color: var(--btb-sky);
+    }
+
+    .eyebrow--light .eyebrow__index {
+      color: var(--btb-eco);
+    }
+
+    .eyebrow--light .eyebrow__rule {
+      background: linear-gradient(90deg, var(--btb-sky), var(--btb-eco));
+    }
+
+    .section-head--light .section-title {
+      color: #FFFFFF;
+    }
+
+    .section-head--light .section-sub {
+      color: rgba(244, 248, 250, 0.78);
+    }
+
+    .how__badge {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(0, 191, 165, 0.35);
+      color: #FFFFFF;
+      border-radius: 14px;
+    }
+
+    .how__badge .icon {
+      color: var(--btb-eco);
+    }
+
+    .step {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .step:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(0, 191, 165, 0.45);
+      transform: translateY(-3px);
+    }
+
+    .step__num {
+      color: var(--btb-eco);
+    }
+
+    .step__icon {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--btb-sky);
+      border-radius: 12px;
+    }
+
+    .step__kicker {
+      color: var(--btb-sky);
+    }
+
+    .step h3 {
+      color: #FFFFFF;
+    }
+
+    .step p {
+      color: rgba(244, 248, 250, 0.76);
+    }
+
+    .step__meta {
+      color: var(--btb-eco);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .how__bottom {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .how__bottom .icon {
+      color: var(--btb-eco);
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--btb-navy-deep);
+      color: rgba(244, 248, 250, 0.78);
+      border-top: 3px solid var(--btb-primary);
+    }
+
+    .footer__verified {
+      color: var(--btb-eco);
+    }
+
+    .footer__col h3 {
+      color: #FFFFFF;
+      font-family: var(--btb-font-display);
+    }
+
+    .footer__col a:hover,
+    .footer__col button:hover,
+    .footer__contact a:hover {
+      color: var(--btb-sky);
+    }
+
+    .footer__social {
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+    }
+
+    .footer__social:hover {
+      background: var(--btb-primary);
+      border-color: var(--btb-primary);
+    }
+
+    .footer__bar {
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .footer__lang {
+      background: rgba(0, 191, 165, 0.16);
+      color: var(--btb-eco);
+      border-radius: 6px;
+    }
+
+    /* Dialogs & Auth Polish */
+    .dialog__shell {
+      border-radius: 18px;
+      border: 1px solid var(--btb-border);
+      box-shadow: var(--btb-shadow-lg);
+    }
+
+    .dialog__head {
+      background: var(--btb-bg);
+      border-bottom: 1px solid var(--btb-border);
+    }
+
+    .poster-identity,
+    .auth-seal,
+    .profile-hero {
+      background: var(--btb-bg);
+      border-color: var(--btb-border);
+      border-radius: 14px;
+    }
+
+    .auth-seal__icon,
+    .toggle-card__icon {
+      background: var(--btb-eco-soft);
+      color: var(--btb-eco-ink);
+    }
+
+    .verified-inline,
+    .profile-stats__verified {
+      color: var(--btb-eco-ink);
+    }
+
+    .monogram {
+      background: linear-gradient(135deg, var(--btb-primary), var(--btb-eco));
+      color: #FFFFFF;
+    }
+
+    .inline-link,
+    .text-button {
+      color: var(--btb-primary);
+    }
+
+    .inline-link:hover,
+    .text-button:hover {
+      color: var(--btb-eco-ink);
+    }
+
+    .success-mark {
+      background: var(--btb-eco-soft);
+      color: var(--btb-eco-ink);
+    }
+
+    .profile-tab.is-active {
+      color: var(--btb-primary);
+      border-color: var(--btb-primary);
+    }
+
+    .dropzone:hover,
+    .dropzone:focus-visible {
+      border-color: var(--btb-primary);
+      background: var(--btb-primary-soft);
+    }
+
+    /* Subtle hover polish on dynamic cards rendered by app.js */
+    #projects-grid > *,
+    #companies-grid > * {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    #projects-grid > *:hover,
+    #companies-grid > *:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 87, 168, 0.28);
+      box-shadow: var(--btb-shadow-md);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn, .step, #projects-grid > *, #companies-grid > * {
+        transition: none;
+      }
+      .btn:hover, .step:hover, #projects-grid > *:hover, #companies-grid > *:hover {
+        transform: none;
+      }
+    }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Μετάβαση στο κυρίως περιεχόμενο</a>
@@ -54,7 +798,14 @@
     <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.3 5.9L20 11l-5.7 2.1L12 19l-2.3-5.9L4 11l5.7-2.1L12 3Z"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
     <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/></symbol>
-    <symbol id="i-logo" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor" stroke="none"/><path d="M9 10h9M9 16h7M9 22h9" stroke="#F7F7F5" stroke-width="2.2" stroke-linecap="round"/><path d="m21 10 3.5 6L21 22" stroke="#B87333" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <!-- Επίσημο γεωμετρικό σύμβολο BiToBi -->
+    <symbol id="i-logo" viewBox="0 0 120 86">
+      <path fill="#0057A8" stroke="none" fill-rule="evenodd" d="M2 2H39L55 18V23L42 36V54H55V68L39 84H2V55L14 43L2 31ZM14 14H30L38 22V26L28 36H22L14 28ZM14 58L22 50H29L43 64V65L36 72H14Z"/>
+      <path fill="#0057A8" stroke="none" fill-rule="evenodd" d="M118 84H81L65 68V63L78 50V32H65V18L81 2H118V31L106 43L118 55ZM106 72H90L82 64V60L92 50H98L106 58ZM106 28L98 36H91L77 22V21L84 14H106Z"/>
+      <path fill="#00BFA5" stroke="none" d="M42 54L65 32H78L55 54Z"/>
+      <path fill="#38BDF8" stroke="none" d="M42 36L50 28L56 34L48 42Z"/>
+      <path fill="#38BDF8" stroke="none" d="M78 50L70 58L64 52L72 44Z"/>
+    </symbol>
   </svg>
 
   <div class="topbar">
@@ -71,11 +822,12 @@
 
   <header class="site-header" id="site-header">
     <div class="container header__inner">
-      <a class="brand" href="#top" aria-label="B2B ΕΡΓΟ // NETWORK — Αρχική">
-        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-logo"/></svg>
+      <a class="brand" href="#top" aria-label="BiToBi — Αρχική">
+        <!-- Αν προτιμάς PNG, αντικατάστησε το παρακάτω <svg> με: <img class="brand__mark" src="assets/bitobi-logo.png" alt="BiToBi"> -->
+        <svg class="brand__mark" viewBox="0 0 120 86" aria-hidden="true"><use href="#i-logo"/></svg>
         <span class="brand__text">
-          <span class="brand__overline">B2B</span>
-          <span class="brand__name">ΕΡΓΟ <span class="brand__slashes">//</span> NETWORK</span>
+          <span class="brand__overline">B2B PLATFORM</span>
+          <span class="brand__name"><span class="bitobi-bi">Bi</span><span class="bitobi-to">To</span><span class="bitobi-bi">Bi</span></span>
         </span>
       </a>
 
@@ -161,19 +913,19 @@
               <div class="plan-card__head"><span>ΛΕΠΤΟΜΕΡΕΙΑ A / ΦΩΤΙΣΤΙΚΟ F-45</span><span>ΚΛΙΜΑΚΑ 1:10</span></div>
               <svg class="plan-card__drawing" viewBox="0 0 360 250" fill="none">
                 <path d="M40 26h280M52 26l-6 8M76 26l-6 8M100 26l-6 8M124 26l-6 8M148 26l-6 8M172 26l-6 8M196 26l-6 8M220 26l-6 8M244 26l-6 8M268 26l-6 8M292 26l-6 8M316 26l-6 8" stroke="currentColor" stroke-width="1"/>
-                <path d="M180 30v58" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 4"/>
+                <path d="M180 30v58" stroke="#0057A8" stroke-width="1.2" stroke-dasharray="4 4"/>
                 <path d="M126 88h108l-22 50h-64l-22-50Z" stroke="currentColor" stroke-width="1.4"/>
-                <path d="M134 100h92M143 114h74" stroke="currentColor" stroke-width="1"/>
+                <path d="M134 100h92M143 114h74" stroke="#0057A8" stroke-width="1"/>
                 <path d="M154 138v10M206 138v10M170 148h20" stroke="currentColor" stroke-width="1.2"/>
-                <circle cx="180" cy="159" r="4" stroke="currentColor" stroke-width="1.2"/>
-                <path d="M96 88v50M100 88h-8M100 138h-8" stroke="#B87333" stroke-width="1.1"/>
-                <path d="M118 88h8M118 138h8" stroke="#B87333" stroke-width="1.1"/>
-                <path d="M248 88l40 32M288 120h-34" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+                <circle cx="180" cy="159" r="4" stroke="#00BFA5" stroke-width="1.4"/>
+                <path d="M96 88v50M100 88h-8M100 138h-8" stroke="#00BFA5" stroke-width="1.2"/>
+                <path d="M118 88h8M118 138h8" stroke="#00BFA5" stroke-width="1.2"/>
+                <path d="M248 88l40 32M288 120h-34" stroke="#38BDF8" stroke-width="1.1" stroke-dasharray="3 3"/>
                 <path d="M96 208h210M100 204v8M302 204v8" stroke="currentColor" stroke-width="1"/>
-                <path d="M64 70l12 12M76 70l-12 12" stroke="#B87333" stroke-width="1.2"/>
-                <path d="M296 56l10 10M306 56l-10 10" stroke="currentColor" stroke-width="1"/>
+                <path d="M64 70l12 12M76 70l-12 12" stroke="#00BFA5" stroke-width="1.3"/>
+                <path d="M296 56l10 10M306 56l-10 10" stroke="#0057A8" stroke-width="1.2"/>
                 <text x="142" y="227" fill="currentColor" font-size="9" letter-spacing="1.5">2700 mm</text>
-                <text x="252" y="104" fill="currentColor" font-size="8" letter-spacing="1">AISI 304</text>
+                <text x="252" y="104" fill="#0057A8" font-size="8" letter-spacing="1">AISI 304</text>
               </svg>
               <div class="plan-card__foot"><span>ΦΩΤΙΣΤΙΚΟ ΟΡΟΦΗΣ / 45 ΤΕΜ.</span><span>VER. 03</span></div>
             </div>
@@ -384,11 +1136,11 @@
     <div class="container">
       <div class="footer__top">
         <div class="footer__brand">
-          <a class="brand brand--footer" href="#top" aria-label="B2B ΕΡΓΟ // NETWORK — Αρχική">
-            <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-logo"/></svg>
+          <a class="brand brand--footer" href="#top" aria-label="BiToBi — Αρχική">
+            <svg class="brand__mark" viewBox="0 0 120 86" aria-hidden="true"><use href="#i-logo"/></svg>
             <span class="brand__text">
-              <span class="brand__overline">B2B</span>
-              <span class="brand__name">ΕΡΓΟ <span class="brand__slashes">//</span> NETWORK</span>
+              <span class="brand__overline">B2B PLATFORM</span>
+              <span class="brand__name"><span class="bitobi-bi">Bi</span><span class="bitobi-to">To</span><span class="bitobi-bi">Bi</span></span>
             </span>
           </a>
           <p class="footer__tagline">Η ελληνική B2B αγορά έργων και υπεργολαβιών. Αποκλειστικά για επιχειρήσεις με επαληθευμένο email.</p>
@@ -398,7 +1150,7 @@
             <li><svg class="icon icon--sm"><use href="#i-phone"/></svg><a href="tel:+302310000000">+30 2310 000 000</a></li>
             <li><svg class="icon icon--sm"><use href="#i-map-pin"/></svg><span>Αγίας Σοφίας 12, 546 25 Θεσσαλονίκη</span></li>
           </ul>
-          <a class="footer__social" href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="Το B2B ΕΡΓΟ // NETWORK στο LinkedIn"><svg class="icon"><use href="#i-linkedin"/></svg></a>
+          <a class="footer__social" href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="Το BiToBi στο LinkedIn"><svg class="icon"><use href="#i-linkedin"/></svg></a>
         </div>
 
         <nav class="footer__col" aria-label="Πλατφόρμα">
@@ -428,7 +1180,7 @@
       </div>
 
       <div class="footer__bar">
-        <p>© <span id="current-year">2026</span> B2B ΕΡΓΟ // NETWORK Μ.Ι.Κ.Ε. <span aria-hidden="true">·</span> ΑΦΜ 802 471 336 <span aria-hidden="true">·</span> ΓΕΜΗ 167594012000</p>
+        <p>© <span id="current-year">2026</span> BiToBi Μ.Ι.Κ.Ε. <span aria-hidden="true">·</span> ΑΦΜ 802 471 336 <span aria-hidden="true">·</span> ΓΕΜΗ 167594012000</p>
         <p class="footer__made">Σχεδιασμένο για την ελληνική αγορά <span class="footer__lang">EL</span></p>
       </div>
     </div>
