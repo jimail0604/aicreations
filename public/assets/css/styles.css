@@ -1,44 +1,44 @@
 /* =========================================================
-   B2B ΕΡΓΟ // NETWORK — Design System
+   BiToBi — Design System (aligned with logo palette)
    ========================================================= */
 
 :root {
-  --bg: #F7F7F5;
-  --bg-warm: #F1F0EB;
+  --bg: #F4F8FA;
+  --bg-warm: #EDF4F8;
   --surface: #FFFFFF;
-  --surface-soft: #FAFAF7;
-  --surface-tint: #F3F2ED;
-  --ink: #18181B;
-  --ink-2: #3F3F46;
-  --muted: #6B6B73;
-  --faint: #8C8C94;
-  --line: #E4E2DA;
-  --line-strong: #D3D0C5;
-  --navy: #1E3A5F;
-  --navy-deep: #162C49;
-  --navy-ink: #0F2032;
-  --navy-soft: #EAF0F6;
-  --navy-line: #C7D3E0;
-  --brass: #B87333;
-  --brass-ink: #8E5622;
-  --brass-soft: #F5EBDD;
-  --brass-line: #E4CEB4;
-  --forest: #2E5A44;
-  --forest-deep: #244735;
-  --forest-soft: #E9F0EC;
-  --forest-line: #C9D9CF;
-  --danger: #A23A2B;
+  --surface-soft: #F8FBFC;
+  --surface-tint: #F1F7F9;
+  --ink: #0B2545;
+  --ink-2: #26415F;
+  --muted: #5E738A;
+  --faint: #7A8DA2;
+  --line: #D9E5EE;
+  --line-strong: #C4D6E3;
+  --navy: #0057A8;
+  --navy-deep: #004687;
+  --navy-ink: #0B2545;
+  --navy-soft: #EAF4FB;
+  --navy-line: #C9DCEE;
+  --brass: #00BFA5;
+  --brass-ink: #008271;
+  --brass-soft: #E8FAF7;
+  --brass-line: #BEEBE3;
+  --forest: #008271;
+  --forest-deep: #008271;
+  --forest-soft: #E8FAF7;
+  --forest-line: #BEEBE3;
+  --danger: #C84B3A;
   --danger-soft: #FBEDEA;
-  --shadow-xs: 0 1px 2px rgba(24, 24, 27, .04);
-  --shadow-sm: 0 1px 3px rgba(24, 24, 27, .05), 0 6px 18px -12px rgba(24, 24, 27, .18);
-  --shadow-md: 0 24px 48px -30px rgba(15, 32, 50, .32), 0 2px 6px rgba(15, 32, 50, .05);
+  --shadow-xs: 0 1px 2px rgba(11, 37, 69, .04);
+  --shadow-sm: 0 1px 3px rgba(11, 37, 69, .05), 0 8px 20px -14px rgba(11, 37, 69, .18);
+  --shadow-md: 0 24px 48px -30px rgba(11, 37, 69, .28), 0 2px 8px rgba(11, 37, 69, .05);
   --radius-xs: 6px;
   --radius-sm: 9px;
   --radius: 12px;
   --radius-lg: 16px;
   --radius-xl: 22px;
   --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --mono: "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  --mono: "Roboto Mono", "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
   --container: 1240px;
   --header-h: 76px;
   --ease: cubic-bezier(.2, .7, .25, 1);
@@ -73,10 +73,10 @@ button { border: 0; padding: 0; background: none; font: inherit; color: inherit;
 input, select, textarea { font: inherit; color: inherit; }
 img, svg { display: block; }
 svg { flex: none; }
-::selection { background: rgba(184, 115, 51, .24); color: var(--ink); }
+::selection { background: rgba(0, 191, 165, .22); color: #0B2545; }
 
 :focus-visible {
-  outline: 2px solid var(--brass);
+  outline: 2px solid #38BDF8;
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -387,7 +387,7 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 24px); }
   gap: 32px;
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; flex: none; }
-.brand__mark { width: 34px; height: 34px; color: var(--navy); }
+.brand__mark { width: 46px; height: 33px; flex: none; display: block; }
 .brand__text { display: flex; flex-direction: column; gap: 1px; line-height: 1; }
 .brand__overline {
   font-size: 8px;
@@ -504,7 +504,7 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 24px); }
   overflow-y: auto;
 }
 .mobile-nav.is-open { display: block; animation: mobileIn .25s var(--ease); }
-.mobile-nav__inner {
+.mobile-nav__inner { background: rgba(255,255,255,.98); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-md);
   width: min(calc(100% - 48px), var(--container));
   margin: 0 auto;
   padding: 24px 0 40px;
