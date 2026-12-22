@@ -1006,7 +1006,7 @@
             <label class="search-field">
               <svg class="icon"><use href="#i-search"/></svg>
               <span class="visually-hidden">Αναζήτηση έργων</span>
-              <input id="project-search" type="search" placeholder="Αναζήτηση σε τίτλο, εταιρεία ή υλικό…" autocomplete="off">
+              <input id="project-search" type="search" placeholder="Αναζήτηση σε τίτλο, περιγραφή ή υλικό…" autocomplete="off">
             </label>
             <div class="filter-toolbar__right">
               <label class="select-field">
@@ -1272,7 +1272,7 @@
                 <span class="char-count" id="post-desc-count">0 / 1.200</span>
               </div>
               <textarea class="input input--textarea" id="post-description" name="description" rows="5" maxlength="1200" placeholder="Περιγράψτε το αντικείμενο, τις ποσότητες, τα υλικά, τα πρότυπα και τις απαιτήσεις ποιότητας. Όσο πιο αναλυτικά, τόσο πιο στοχευμένες θα είναι οι προσφορές."></textarea>
-              <p class="field__hint">Ελάχιστοι 60 χαρακτήρες. Τα εμπιστευτικά στοιχεία δεν εμφανίζονται δημόσια.</p>
+              <p class="field__hint">Τουλάχιστον 60 χαρακτήρες. Το κείμενο και οι φωτογραφίες είναι δημόσια. Αποφύγετε επωνυμία, λογότυπα και στοιχεία επικοινωνίας.</p>
               <p class="field__error" id="post-description-error"></p>
             </div>
 
@@ -1355,7 +1355,7 @@
         </div>
 
         <footer class="dialog__foot">
-          <p class="form-note"><svg class="icon icon--xs"><use href="#i-lock"/></svg>Η αγγελία είναι ορατή μόνο σε επαληθευμένες επιχειρήσεις.</p>
+          <p class="form-note"><svg class="icon icon--xs"><use href="#i-lock"/></svg>Η αγγελία είναι δημόσια. Μόνο συνδεδεμένα μέλη βλέπουν το προφίλ σας και κατεβάζουν συνημμένα.</p>
           <div class="dialog__actions">
             <button class="btn btn--ghost" type="button" data-close-dialog>Ακύρωση</button>
             <button class="btn btn--primary" type="submit">Δημοσίευση Αγγελίας<svg class="icon"><use href="#i-arrow-right"/></svg></button>
@@ -1396,7 +1396,7 @@
         <div class="dialog__body">
           <div class="auth-gate-note" id="login-gate-note" hidden>
             <svg class="icon"><use href="#i-lock"/></svg>
-            <p><strong>Απαιτείται σύνδεση για δημοσίευση.</strong><br>Συνδεθείτε ή δημιουργήστε εταιρικό λογαριασμό για να δημοσιεύσετε έργο.</p>
+            <p><strong>Απαιτείται σύνδεση ή εγγραφή.</strong><br>Συνδεθείτε για να δείτε τα στοιχεία της επιχείρησης και να συνεχίσετε.</p>
           </div>
           <div class="auth-seal">
             <span class="auth-seal__icon"><svg class="icon"><use href="#i-shield-check"/></svg></span>
@@ -1422,7 +1422,6 @@
             <button class="text-button" type="button" data-forgot-password>Ξεχάσατε τον κωδικό;</button>
           </div>
           <button class="btn btn--primary btn--block" type="submit" id="login-submit">Είσοδος στην πλατφόρμα<svg class="icon"><use href="#i-arrow-right"/></svg></button>
-          <p class="demo-note"><span></span>Δοκιμαστικός λογαριασμός: <strong>demo@archeton.gr</strong> / <strong>Demo1234!</strong></p>
         </div>
         <footer class="dialog__foot dialog__foot--center">
           <p>Δεν έχετε εταιρικό λογαριασμό; <button class="inline-link inline-link--strong" type="button" data-open-register>Εγγραφή Εταιρείας</button></p>
@@ -1651,7 +1650,7 @@
               </div>
               <div class="profile-photo-copy">
                 <strong>Φωτογραφία προφίλ</strong>
-                <p>Η φωτογραφία αποθηκεύεται στη βάση και εμφανίζεται στο δημόσιο προφίλ σας.</p>
+                <p>Η φωτογραφία προφίλ σας είναι ορατή μόνο σε συνδεδεμένα μέλη.</p>
                 <div class="profile-photo-actions">
                   <label class="btn btn--ghost btn--sm" for="profile-photo-input"><svg class="icon"><use href="#i-plus"/></svg>Επιλογή εικόνας</label>
                   <input class="visually-hidden" id="profile-photo-input" type="file" accept="image/png,image/jpeg,image/webp">

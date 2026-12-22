@@ -171,6 +171,7 @@
     search: '',
     sort: 'newest',
     projects: [],
+    publicCompanyCount: 0,
     saved: new Set(),
     bids: new Map(),
     postFiles: [],
@@ -250,7 +251,7 @@
       }
     });
     if (state.profile?.id) companyIds.add(`profile-${state.profile.id}`);
-    const companiesCount = companyIds.size;
+    const companiesCount = isGuest() ? state.publicCompanyCount : companyIds.size;
     const offersCount = projects.reduce((sum, project) => sum + (Number(project.offers) || 0), 0);
     if (heroStatProjects) heroStatProjects.textContent = String(projects.length);
     if (heroStatCompanies) heroStatCompanies.textContent = String(companiesCount);
@@ -267,12 +268,12 @@
       if (state.location !== 'all' && project.location !== state.location) return false;
       if (state.eco && !project.eco) return false;
       if (search) {
-        const company = getCompany(project.companyId);
+        const company = isGuest() ? null : getCompany(project.companyId);
         const haystack = normalize([
           project.title,
-          project.summary,
+          project.details || project.summary,
           project.materials,
-          company.name,
+          company ? company.name : '',
           CATEGORIES[project.category]?.label || '',
         ].join(' '));
         if (!haystack.includes(search)) return false;
@@ -303,6 +304,9 @@
   }
 
   function projectFilesMarkup(project) {
+    if (isGuest() && project.attachmentCount) {
+      return `<div class="pc-files"><button class="pc-file" type="button" data-open-project="${project.id}">${icon('lock')}Συνημμένα: ${project.attachmentCount}</button></div>`;
+    }
     if (!project.attachments?.length) return '';
     const files = project.attachments.slice(0, 2).map((file) => `
       <button class="pc-file" type="button" data-open-project="${project.id}">
@@ -324,12 +328,31 @@
       </button>`;
   }
 
+  function isGuest() {
+    return !state.profile;
+  }
+
   function projectCardMarkup(project, index) {
-    const company = getCompany(project.companyId);
+    const company = isGuest() ? null : getCompany(project.companyId);
     const category = CATEGORIES[project.category] || CATEGORIES.lighting;
     const saved = state.saved.has(project.id);
     const hasBid = state.bids.has(project.id);
     const bidWord = project.offers === 1 ? 'Προσφορά' : 'Προσφορές';
+    const posterMarkup = isGuest() ? `
+        <button class="pc-poster pc-poster--locked" type="button" data-open-login-inline data-login-reason="company" aria-label="Συνδεθείτε για να δείτε τα στοιχεία της επιχείρησης">
+          <span class="monogram monogram--sm pc-poster__lock">${icon('lock', 'icon icon--sm')}</span>
+          <span class="pc-poster__body">
+            <span class="pc-poster__name">Επαληθευμένη επιχείρηση${icon('shield-check')}</span>
+            <span class="pc-poster__meta pc-poster__meta--locked">Συνδεθείτε για να δείτε τα στοιχεία</span>
+          </span>
+        </button>` : `
+        <div class="pc-poster">
+          ${avatarMarkup(company.monogram, company.photoUrl, 'monogram monogram--sm')}
+          <span class="pc-poster__body">
+            <span class="pc-poster__name">${escapeHtml(company.name)}${icon('shield-check')}</span>
+            <span class="pc-poster__meta">Email επαληθευμένο<span class="dot"></span>${escapeHtml(company.city || 'Ελλάδα')}</span>
+          </span>
+        </div>`;
     return `
       <article class="project-card${project.isNew ? ' is-new' : ''}" data-card-id="${project.id}" style="animation-delay:${Math.min(index * 45, 220)}ms">
         <div class="pc-top">
@@ -344,13 +367,7 @@
           </div>
         </div>
         ${projectPhotoMarkup(project)}
-        <div class="pc-poster">
-          ${avatarMarkup(company.monogram, company.photoUrl, 'monogram monogram--sm')}
-          <span class="pc-poster__body">
-            <span class="pc-poster__name">${escapeHtml(company.name)}${icon('shield-check')}</span>
-            <span class="pc-poster__meta">Email επαληθευμένο<span class="dot"></span>${escapeHtml(company.city)}</span>
-          </span>
-        </div>
+        ${posterMarkup}
         <h3 class="pc-title">
           <button class="pc-title__button" type="button" data-open-project="${project.id}">${escapeHtml(project.title)}</button>
         </h3>
@@ -522,6 +539,20 @@
 
     updateNetworkStats();
 
+    if (isGuest()) {
+      companiesGrid.innerHTML = `
+        <div class="empty-state empty-state--locked">
+          <span class="empty-state__icon">${icon('lock')}</span>
+          <h3>Τα στοιχεία των εταιρειών είναι ορατά μόνο στα μέλη.</h3>
+          <p>Συνδεθείτε ή δημιουργήστε εταιρικό προφίλ για να δείτε τα στοιχεία των επαληθευμένων επιχειρήσεων που δημοσιεύουν έργα.</p>
+          <div class="empty-state__actions">
+            <button class="btn btn--primary btn--sm" type="button" data-open-login data-login-reason="company">Σύνδεση</button>
+            <button class="btn btn--ghost btn--sm" type="button" data-open-register>Εγγραφή εταιρείας</button>
+          </div>
+        </div>`;
+      return;
+    }
+
     if (!visible.length) {
       companiesGrid.innerHTML = `
         <div class="empty-state">
@@ -575,6 +606,12 @@
     const clear = event.target.closest('[data-clear-filters]');
     if (clear) {
       resetFilters();
+      return;
+    }
+
+    const loginInline = event.target.closest('[data-open-login-inline]');
+    if (loginInline) {
+      openLoginDialog({ pendingAction: { projectId: loginInline.closest('[data-card-id]').dataset.cardId } });
       return;
     }
 
@@ -952,17 +989,11 @@
 
   function hydrateRemoteProject(raw) {
     if (!raw) return null;
-    const companyData = raw.company || {};
-    const wantedId = companyData.id || (companyData.profileId ? `profile-${companyData.profileId}` : null);
-    let company = wantedId ? companies.find((item) => item.id === wantedId) : null;
-    if (!company && companyData.name) {
-      company = companies.find((item) => normalize(item.name) === normalize(companyData.name));
-    }
-
-    if (!company) {
-      const id = wantedId || `remote-${Math.random().toString(36).slice(2, 8)}`;
-      company = {
-        id,
+    const companyData = !isGuest() && !raw.company?.masked ? raw.company : null;
+    const companyId = companyData?.id || null;
+    if (companyId && !companies.some((item) => item.id === companyId)) {
+      companies.push({
+        id: companyId,
         name: companyData.name || 'Επιχείρηση μέλους',
         monogram: companyData.initials || companyData.monogram || 'ΕΤ',
         field: companyData.sector || 'B2B επιχείρηση',
@@ -979,17 +1010,7 @@
         tags: [],
         certifications: ['Επαληθευμένο email'],
         samples: [],
-      };
-      companies.push(company);
-    } else if (company.id === wantedId && String(company.id).startsWith('profile-')) {
-      company.name = companyData.name || company.name;
-      company.monogram = companyData.initials || companyData.monogram || company.monogram;
-      company.field = companyData.sector || company.field;
-      company.sector = companyData.sector || company.sector;
-      company.city = companyData.city || company.city;
-      company.taxId = companyData.taxId || company.taxId;
-      company.photoUrl = companyData.photoUrl || company.photoUrl || '';
-      company.description = companyData.description || company.description;
+      });
     }
 
     return {
@@ -999,12 +1020,14 @@
       photos: (Array.isArray(raw.photos) ? raw.photos : [])
         .filter((photo) => photo && photo.url)
         .map((photo) => ({ id: Number(photo.id) || 0, url: String(photo.url) })),
-      attachments: (Array.isArray(raw.attachments) ? raw.attachments : []).map((file) => ({
+      attachmentCount: Number(raw.attachmentCount) || raw.attachments?.length || 0,
+      attachments: (companyData && Array.isArray(raw.attachments) ? raw.attachments : []).map((file) => ({
         ...file,
         size: file.size || (file.bytes ? formatFileSize(file.bytes) : 'Αρχείο'),
       })),
-      ownerProfileId: Number(companyData.profileId) || null,
-      companyId: company.id,
+      company: companyData,
+      ownerProfileId: Number(companyData?.profileId) || null,
+      companyId,
       postedAt: Number(raw.postedAt) || Date.parse(raw.postedAt) || Date.now(),
       deliveryDate: raw.deliveryDate || new Date(Date.now() + 30 * DAY).toISOString(),
       bidsDeadline: raw.bidsDeadline || new Date(Date.now() + 14 * DAY).toISOString(),
@@ -1181,8 +1204,10 @@
       renderProfileActivity();
       return;
     }
+    const profile = state.profile;
     try {
       const payload = await apiRequest('/api/profile/offers');
+      if (state.profile !== profile) return;
       state.dashboard = {
         myProjects: (Array.isArray(payload?.myProjects) ? payload.myProjects : [])
           .map(hydrateRemoteProject)
@@ -1203,7 +1228,8 @@
       renderProfileActivity();
       renderProjects();
     } catch (error) {
-      if (error.status !== 401) console.warn('Offers could not be loaded:', error.message);
+      if (error.status === 401 && state.profile === profile) setAuthProfile(null);
+      else if (error.status !== 401) console.warn('Offers could not be loaded:', error.message);
     }
   }
 
@@ -1217,6 +1243,7 @@
     footerLogin.hidden = isAuthenticated;
     footerAccount.hidden = !isAuthenticated;
     document.body.classList.toggle('is-authenticated', isAuthenticated);
+    projectSearch.placeholder = isAuthenticated ? 'Αναζήτηση σε τίτλο, εταιρεία ή υλικό…' : 'Αναζήτηση σε τίτλο, περιγραφή ή υλικό…';
 
     if (!profile) {
       setAvatar(accountMonogram, '—', '');
@@ -1237,10 +1264,32 @@
   function setAuthProfile(profile) {
     const previousId = state.profile?.id || null;
     state.profile = profile || null;
+    if (previousId && !state.profile) {
+      state.publicCompanyCount = new Set(state.projects.map((project) => project.companyId).filter(Boolean)).size;
+      companies.length = 0;
+      state.projects = state.projects.map(hydrateRemoteProject);
+      for (const dialog of [projectDialog, companyDialog, profileDialog, postDialog]) {
+        if (dialog.open) dialog.close();
+      }
+      projectDialogContent.replaceChildren();
+      companyDialogContent.replaceChildren();
+      toastStack?.replaceChildren();
+      profileForm.reset();
+      lockProfileEditing({ notifyServer: false });
+      setAvatar($('#poster-initials'), 'ΕΤ', '');
+      $('#poster-company').textContent = '';
+      $$('[id^="profile-display-"]').forEach((element) => { element.textContent = ''; });
+      loginSuccessCompany.textContent = '';
+      loginEmail.value = '';
+    }
     renderAuthState();
     const nextId = state.profile?.id || null;
     if (!state.profile || String(previousId) !== String(nextId)) {
       loadProfileOffers();
+    }
+    if (previousId && !state.profile) {
+      renderProjects();
+      renderCompanies();
     }
   }
 
@@ -1253,6 +1302,7 @@
     clearFormErrors(profileForm);
     setFormError(profileError, '');
     await loadProfileOffers();
+    if (!state.profile) return;
     renderProfileDashboard(state.profile);
     setProfileEditing(false);
     openDialog(profileDialog);
@@ -1271,8 +1321,14 @@
   }
 
   async function loadRemoteProjects() {
+    const profile = state.profile;
     try {
       const payload = await apiRequest('/api/projects');
+      if (profile !== state.profile) return;
+      state.publicCompanyCount = Number(payload.companyCount) || 0;
+      if (profile && payload.projects?.some((project) => project.company?.masked)) setAuthProfile(null);
+      companies.length = 0;
+      if (state.profile) syncProfileCompany(state.profile);
       const remote = (Array.isArray(payload?.projects) ? payload.projects : [])
         .map(hydrateRemoteProject)
         .filter(Boolean);
@@ -1282,7 +1338,11 @@
       renderCompanies();
       if (state.profile) renderProfileDashboard(state.profile);
     } catch (error) {
+      if (profile !== state.profile) return;
       console.warn('Projects could not be loaded:', error.message);
+      state.publicCompanyCount = 0;
+      companies.length = 0;
+      if (state.profile) syncProfileCompany(state.profile);
       state.projects = [];
       renderFilterTabs();
       renderProjects();
@@ -1556,16 +1616,24 @@
     }
   });
 
+  const sessionEvents = typeof BroadcastChannel === 'function' ? new BroadcastChannel('bitobi-session') : null;
+  sessionEvents?.addEventListener('message', ({ data }) => {
+    if (data === 'logout' && state.profile) setAuthProfile(null);
+  });
+
   profileLogout.addEventListener('click', async () => {
     setButtonBusy(profileLogout, true, 'Αποσύνδεση…');
     try {
       await apiRequest('/api/auth/logout', { method: 'POST' });
     } catch (error) {
-      /* Η τοπική αποσύνδεση ολοκληρώνεται ακόμη και αν ο server δεν αποκριθεί. */
+      if (error.status !== 401) {
+        setButtonBusy(profileLogout, false);
+        showToast('Η αποσύνδεση απέτυχε. Δοκιμάστε ξανά.', 'error');
+        return;
+      }
     }
     setAuthProfile(null);
-    profileDialog.close();
-    profileForm.reset();
+    sessionEvents?.postMessage('logout');
     clearFormErrors(profileForm);
     setFormError(profileError, '');
     setButtonBusy(profileLogout, false);
@@ -1576,6 +1644,8 @@
 
   function projectDialogMarkup(project, company) {
     const category = CATEGORIES[project.category] || CATEGORIES.lighting;
+    const guest = isGuest();
+    const displayCompany = guest ? demoCompany : company;
     const bid = state.bids.get(project.id);
     const offersText = project.offers === 1
       ? 'εταιρεία έχει υποβάλει προσφορά'
@@ -1684,15 +1754,19 @@
             <span class="pd-posted">${postedLabel}</span>
           </div>
           <h2 class="pd-title" id="project-dialog-title">${escapeHtml(project.title)}</h2>
-          <div class="pd-company">
-            ${avatarMarkup(company.monogram, company.photoUrl)}
+          <div class="pd-company${guest ? ' pd-company--locked' : ''}">
+            ${guest
+              ? `<span class="monogram pc-poster__lock">${icon('lock', 'icon icon--sm')}</span>`
+              : avatarMarkup(displayCompany.monogram, displayCompany.photoUrl)}
             <span class="pd-company__body">
-              <span class="pd-company__name">${escapeHtml(company.name)}${icon('shield-check')}</span>
-              <span class="pd-company__meta">Επαληθευμένη επιχείρηση · ${escapeHtml(company.city)}${company.taxId ? ` · ΑΦΜ ${escapeHtml(company.taxId)}` : ''}</span>
+              <span class="pd-company__name">${escapeHtml(displayCompany.name)}${icon('shield-check')}</span>
+              <span class="pd-company__meta">${guest
+                ? 'Μόνο τα συνδεδεμένα μέλη βλέπουν τα στοιχεία της.'
+                : `Επαληθευμένη επιχείρηση · ${escapeHtml(displayCompany.city || 'Ελλάδα')}${displayCompany.taxId ? ` · ΑΦΜ ${escapeHtml(displayCompany.taxId)}` : ''}`}</span>
             </span>
-            <button class="pd-company__profile" type="button" data-company-from-project="${company.id}">
-              Προβολή εταιρικού προφίλ${icon('arrow-up-right')}
-            </button>
+            ${guest
+              ? `<button class="pd-company__profile" type="button" data-open-login-inline>Σύνδεση / Εγγραφή${icon('arrow-right')}</button>`
+              : `<button class="pd-company__profile" type="button" data-company-from-project="${company.id}">Προβολή εταιρικού προφίλ${icon('arrow-up-right')}</button>`}
           </div>
           <div class="pd-specs">
             <div class="pd-spec">
@@ -1746,7 +1820,12 @@
                 <div class="pd-material-chips">${materials.map((material) => `<span class="pd-material-chip">${icon('layers')}${escapeHtml(material)}</span>`).join('')}</div>
               </section>` : ''}
 
-            ${files.length ? `
+            ${guest && project.attachmentCount ? `
+              <section class="pd-section">
+                <h3><span>05</span>Συνημμένα αρχεία (${project.attachmentCount})</h3>
+                <button class="btn btn--ghost btn--sm" type="button" data-open-login-inline>${icon('lock')}Σύνδεση για λήψη</button>
+              </section>` : ''}
+            ${!guest && files.length ? `
               <section class="pd-section">
                 <h3><span>05</span>Συνημμένα αρχεία</h3>
                 <div class="pd-files">
@@ -1768,7 +1847,11 @@
                 </div>
               </section>` : ''}
 
-            <div class="pd-note">${icon('lock')}<span>${isRemote ? 'Η λήψη των αρχείων είναι διαθέσιμη σε όλα τα μέλη με ενεργό λογαριασμό. Συνδεθείτε για να κατεβάσετε τα τεχνικά αρχεία.' : 'Η αγγελία είναι ενδεικτική. Τα αρχεία και οι προσφορές ενεργοποιούνται σε αγγελίες που δημοσιεύουν μέλη.'}</span></div>
+            <div class="pd-note">${icon('lock')}<span>${isRemote
+              ? (guest
+                ? 'Τα στοιχεία της επιχείρησης και η λήψη αρχείων είναι διαθέσιμα μόνο σε συνδεδεμένα μέλη. Συνδεθείτε ή εγγραφείτε για πλήρη πρόσβαση.'
+                : 'Η λήψη των αρχείων είναι διαθέσιμη σε όλα τα μέλη με ενεργό λογαριασμό.')
+              : 'Η αγγελία είναι ενδεικτική. Τα αρχεία και οι προσφορές ενεργοποιούνται σε αγγελίες που δημοσιεύουν μέλη.'}</span></div>
           </div>
 
           <aside class="pd-side">
@@ -1797,6 +1880,7 @@
     const project = state.projects.find((item) => item.id === projectId);
     if (!project) return;
     const company = getCompany(project.companyId);
+    projectDialogContent.dataset.projectId = project.id;
     projectDialogContent.innerHTML = projectDialogMarkup(project, company);
     projectDialogContent.scrollTop = 0;
     openDialog(projectDialog);
@@ -1936,9 +2020,10 @@
       return;
     }
 
-    if (event.target.closest('[data-open-login-inline]')) {
+    const loginInline = event.target.closest('[data-open-login-inline]');
+    if (loginInline) {
       projectDialog.close();
-      openLoginDialog({ pendingAction: null });
+      openLoginDialog({ pendingAction: { projectId: projectDialogContent.dataset.projectId } });
       return;
     }
 
@@ -2032,6 +2117,11 @@
   function openCompanyDialog(companyId) {
     const company = companies.find((item) => item.id === companyId) || (companyId === demoCompany.id ? demoCompany : null);
     if (!company) return;
+    if (isGuest()) {
+      openLoginDialog({ pendingAction: null, reason: 'company' });
+      showToast('Συνδεθείτε ή εγγραφείτε για να δείτε τα στοιχεία της επιχείρησης.', 'error');
+      return;
+    }
     companyDialogContent.innerHTML = companyDialogMarkup(company);
     companyDialogContent.scrollTop = 0;
     openDialog(companyDialog);
@@ -2532,7 +2622,17 @@
     }
     loginForm.hidden = false;
     loginSuccess.hidden = true;
-    loginGateNote.hidden = state.pendingAction !== 'post';
+    const reason = options.reason || (state.pendingAction?.projectId ? 'company' : state.pendingAction);
+    if (loginGateNote) {
+      loginGateNote.hidden = !reason;
+      if (reason === 'company') {
+        loginGateNote.innerHTML = `${icon('lock', 'icon icon--sm')}<span>Συνδεθείτε ή εγγραφείτε για να δείτε τα στοιχεία της επιχείρησης και να επικοινωνήσετε.</span>`;
+      } else if (reason === 'post') {
+        loginGateNote.innerHTML = `${icon('lock', 'icon icon--sm')}<span>Για να δημοσιεύσετε έργο χρειάζεται ενεργός εταιρικός λογαριασμός.</span>`;
+      } else {
+        loginGateNote.textContent = '';
+      }
+    }
     loginPassword.value = '';
     clearFormErrors(loginForm);
     setFormError(loginError, '');
@@ -2568,6 +2668,7 @@
         body: { email: loginEmail.value.trim(), password: loginPassword.value },
       });
       setAuthProfile(payload.profile);
+      await loadRemoteProjects();
       loginSuccessCompany.textContent = payload.profile.companyName;
       loginForm.hidden = true;
       loginSuccess.hidden = false;
@@ -2599,6 +2700,8 @@
     state.pendingAction = null;
     if (action === 'post' && state.profile) {
       setTimeout(() => openPostDialog(), 80);
+    } else if (action?.projectId && state.profile) {
+      openProjectDialog(action.projectId);
     }
   });
 
@@ -2801,9 +2904,11 @@
       verifyDialog.close();
       if (payload.profile) {
         setAuthProfile(payload.profile);
+        await loadRemoteProjects();
         showToast(payload.message || 'Το email επαληθεύτηκε. Συνδεθήκατε.');
         setTimeout(() => {
           if (action === 'post') openPostDialog();
+          else if (action?.projectId) openProjectDialog(action.projectId);
           else openProfileDialog();
         }, 100);
       } else {
@@ -2934,7 +3039,7 @@
         <h3>Σκοπός και νομική βάση</h3>
         <p>Η επεξεργασία πραγματοποιείται για την εκτέλεση της σύμβασης παροχής της πλατφόρμας, τη συμμόρφωση με νομικές υποχρεώσεις και το έννομο συμφέρον ασφάλειας του δικτύου. Δεν χρησιμοποιούμε εταιρικά δεδομένα για διαφημιστικό προφίλ χωρίς συγκατάθεση.</p>
         <h3>Αποδέκτες</h3>
-        <p>Τα στοιχεία αγγελίας και οι προσφορές είναι ορατά μόνο σε επαληθευμένες επιχειρήσεις. Πρόσβαση σε δεδομένα έχουν εξουσιοδοτημένα στελέχη και πάροχοι υποδομής με συμβάσεις εμπιστευτικότητας.</p>
+        <p>Οι αγγελίες και οι φωτογραφίες τους είναι δημόσιες. Μόνο συνδεδεμένα μέλη βλέπουν το εταιρικό προφίλ του δημοσιευτή και μπορούν να κατεβάσουν συνημμένα. Κάθε προσφορά είναι ορατή μόνο στην επιχείρηση που την υπέβαλε και σε εκείνη που τη λαμβάνει.</p>
         <h3>Διατήρηση</h3>
         <p>Τα δεδομένα διατηρούνται για όσο διάστημα είναι ενεργός ο λογαριασμός και για το χρονικό διάστημα που απαιτείται από φορολογικές ή άλλες νομικές υποχρεώσεις. Ανενεργοί λογαριασμοί διαγράφονται ή ανωνυμοποιούνται μετά την πάροδο της προβλεπόμενης περιόδου.</p>`,
     },
@@ -3092,7 +3197,10 @@
     if (loginTrigger) {
       const fromRegister = registerDialog.open;
       if (registerDialog.open) registerDialog.close();
-      openLoginDialog({ pendingAction: fromRegister ? state.pendingAction : null });
+      openLoginDialog({
+        pendingAction: fromRegister ? state.pendingAction : null,
+        reason: loginTrigger.dataset.loginReason,
+      });
       return;
     }
 
@@ -3127,6 +3235,4 @@
 
   syncScrollLock();
 })();
-
-
 
