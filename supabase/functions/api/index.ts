@@ -1,5 +1,5 @@
 /**
- * B2B ΕΡΓΟ // NETWORK — Supabase Edge Function (`api`)
+ * BiToBi — Supabase Edge Function (`api`)
  *
  * Single-function API for the marketplace. Deploy with JWT verification OFF:
  *   Dashboard: Edge Functions → api → disable "Verify JWT"
@@ -10,7 +10,7 @@
  *   ERGO_EMAIL_PROVIDER  "resend" or "brevo" (auto-detected from API keys otherwise)
  *   RESEND_API_KEY       Resend HTTP API key
  *   BREVO_API_KEY        Brevo HTTP API key
- *   ERGO_EMAIL_FROM      verified sender, e.g. "B2B ΕΡΓΟ // NETWORK <no-reply@example.gr>"
+ *   ERGO_EMAIL_FROM      verified sender, e.g. "BiToBi <no-reply@example.gr>"
  *   ERGO_DEMO_MODE=true  show demoCode if the configured email provider fails
  *   ERGO_INSECURE_COOKIES=1  omit Secure from cookies (only for local HTTP tests)
  */
@@ -42,7 +42,7 @@ const IMAGE_EXTENSIONS: Record<string, string> = {
   'image/png': 'png',
   'image/webp': 'webp',
 };
-const VERIFICATION_SUBJECT = 'Ο κωδικός επαλήθευσης email σας — B2B ΕΡΓΟ // NETWORK';
+const VERIFICATION_SUBJECT = 'Ο κωδικός επαλήθευσης email σας — BiToBi';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -502,9 +502,9 @@ function publicStorageUrl(bucket: string, path: string): string {
   return getDb().storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
 
-function profilePhotoUrl(row: ProfileRow): string {
+function profilePhotoUrl(row: Pick<ProfileRow, 'id' | 'photo_path' | 'photo_updated_at'>): string {
   if (!row.photo_path) return '';
-  const base = publicStorageUrl(BUCKET_PROFILE_PHOTOS, row.photo_path);
+  const base = `/api/profile/photo/${row.id}`;
   const version = row.photo_updated_at ? Math.floor(toMillis(row.photo_updated_at)) * 10000 : 0;
   return `${base}?v=${version}`;
 }
@@ -582,7 +582,7 @@ function parseLegacyAttachments(raw: unknown): unknown[] {
 
 function toProjectDto(
   project: ProjectRow,
-  owner: ProfileRow,
+  owner: ProfileRow | undefined,
   photos: ProjectPhotoRow[],
   attachmentRows: ProjectAttachmentRow[],
 ): JsonObject {
@@ -622,8 +622,8 @@ function toProjectDto(
     dbId: Number(project.id),
     isRemote: true,
     photos: photoDtos,
-    companyId: `profile-${owner.id}`,
-    company: toProjectCompanyDto(owner),
+    companyId: owner ? `profile-${owner.id}` : null,
+    company: owner ? toProjectCompanyDto(owner) : { masked: true },
     category: str(project.category),
     title: str(project.title),
     summary,
@@ -631,7 +631,8 @@ function toProjectDto(
     requirements: [],
     materials,
     materialsList,
-    attachments: attachmentDtos.length > 0 ? attachmentDtos : legacyAttachments,
+    attachmentCount: attachmentDtos.length || legacyAttachments.length,
+    attachments: owner ? (attachmentDtos.length ? attachmentDtos : legacyAttachments) : [],
     budgetMin: Number(project.budget_min),
     budgetMax: Number(project.budget_max),
     deliveryWeeks,
@@ -666,20 +667,20 @@ function getEmailConfig(): EmailConfig | null {
 function verificationEmailHtml(companyName: string, code: string): string {
   const safeCompany = escapeHtml(companyName);
   return `<div style="font-family:Arial,Helvetica,sans-serif;color:#18181B;line-height:1.6;max-width:560px">
-  <p style="font-size:12px;letter-spacing:.12em;color:#8E5622;text-transform:uppercase">B2B ΕΡΓΟ // NETWORK</p>
+  <p style="font-size:12px;letter-spacing:.12em;color:#008271;text-transform:uppercase">BiToBi</p>
   <h2 style="font-size:22px;margin:12px 0">Επαλήθευση εταιρικού email</h2>
   <p>Καλώς ήρθατε, <strong>${safeCompany}</strong>.</p>
   <p>Ο κωδικός επαλήθευσης για τον λογαριασμό σας είναι:</p>
   <p style="font-size:30px;font-weight:700;letter-spacing:8px;margin:22px 0;color:#1E3A5F">${code}</p>
   <p>Ο κωδικός ισχύει για ${VERIFICATION_LIFETIME_MINUTES} λεπτά. Αν δεν δημιουργήσατε εσείς τον λογαριασμό, αγνοήστε αυτό το μήνυμα.</p>
-  <p style="margin-top:24px;font-size:12px;color:#6B6B73">B2B ΕΡΓΟ // NETWORK — Επαληθευμένες ελληνικές επιχειρήσεις</p>
+  <p style="margin-top:24px;font-size:12px;color:#6B6B73">BiToBi — Επαληθευμένες ελληνικές επιχειρήσεις</p>
 </div>`;
 }
 
 function parseSender(from: string): { name: string; email: string } {
   const match = /^\s*(.*?)\s*<([^<>\s]+)>\s*$/.exec(from);
-  if (match) return { name: match[1] || 'B2B ΕΡΓΟ // NETWORK', email: match[2] };
-  return { name: 'B2B ΕΡΓΟ // NETWORK', email: from.trim() };
+  if (match) return { name: match[1] || 'BiToBi', email: match[2] };
+  return { name: 'BiToBi', email: from.trim() };
 }
 
 async function sendVerificationEmail(to: string, companyName: string, code: string): Promise<boolean> {
@@ -861,16 +862,9 @@ async function uniqueReference(
 async function loadProjectDtos(
   db: SupabaseClient,
   projects: ProjectRow[],
-  knownProfiles?: Map<number, ProfileRow>,
+  profiles?: Map<number, ProfileRow>,
 ): Promise<JsonObject[]> {
   if (projects.length === 0) return [];
-  let profiles = knownProfiles;
-  if (!profiles) {
-    const ownerIds = [...new Set(projects.map((project) => Number(project.profile_id)))];
-    const { data, error } = await db.from('profiles').select('*').in('id', ownerIds);
-    if (error) throwDb(error, 'project-owners');
-    profiles = new Map(((data ?? []) as unknown as ProfileRow[]).map((profile) => [Number(profile.id), profile]));
-  }
   const ids = projects.map((project) => Number(project.id));
   const [photosResult, attachmentsResult] = await Promise.all([
     db.from('project_photos').select('*').in('project_id', ids)
@@ -897,8 +891,7 @@ async function loadProjectDtos(
   }
 
   return projects.map((project) => {
-    const owner = profiles!.get(Number(project.profile_id));
-    if (!owner) throw new Error(`Missing owner profile ${project.profile_id} for project ${project.id}.`);
+    const owner = profiles?.get(Number(project.profile_id));
     return toProjectDto(
       project,
       owner,
@@ -1357,8 +1350,6 @@ async function handleProfileOffers(request: Request): Promise<Response> {
   for (const offer of receivedRows) {
     const offerer = offererMap.get(Number(offer.profile_id));
     if (!offerer) continue;
-    const profileId = Number(offerer.id);
-    const companyName = str(offerer.company_name);
     const offerDto: JsonObject = {
       id: str(offer.reference),
       projectId: projectRefById.get(Number(offer.project_id)) ?? '',
@@ -1369,15 +1360,10 @@ async function handleProfileOffers(request: Request): Promise<Response> {
       createdAt: toIso(offer.created_at),
       updatedAt: toIso(offer.updated_at),
       company: {
-        profileId,
-        name: companyName,
-        initials: getCompanyInitials(companyName),
+        ...toProjectCompanyDto(offerer),
         contactName: str(offerer.contact_name),
         email: str(offerer.email),
         phone: str(offerer.phone),
-        city: str(offerer.city),
-        vatDisplay: formatVatDisplay(str(offerer.vat_number)),
-        photoUrl: offerer.photo_path ? profilePhotoUrl(offerer) : '',
       },
     };
     const key = Number(offer.project_id);
@@ -1453,18 +1439,95 @@ async function handleProfileOffers(request: Request): Promise<Response> {
   });
 }
 
-async function handleProfilePhotoRedirect(_request: Request, match: RegExpExecArray): Promise<Response> {
+// Private messages. Only the other participant is supplied by the client.
+async function handleChatInbox(request: Request): Promise<Response> {
+  const { row } = await requireAuth(request);
+  const db = getDb();
+  const chats: JsonObject[] = [];
+  const pageSize = 200;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await db.from('chat_inbox').select('*')
+      .eq('viewer_id', row.id).order('last_id', { ascending: false }).range(offset, offset + pageSize - 1);
+    if (error) throwDb(error, 'chat-inbox');
+    for (const peer of data ?? []) {
+      chats.push({
+        profileId: Number(peer.id), name: str(peer.company_name),
+        initials: getCompanyInitials(peer.company_name), photoUrl: profilePhotoUrl(peer),
+        preview: str(peer.preview), mine: peer.mine, updatedAt: toIso(peer.created_at),
+        unread: Number(peer.unread_count),
+      });
+    }
+    if (!data || data.length < pageSize) break;
+  }
+  return jsonResponse({ ok: true, chats });
+}
+
+function chatMessageDto(message: JsonObject, me: number): JsonObject {
+  const mine = Number(message.sender_id) === me;
+  return {
+    id: Number(message.id), mine, text: str(message.body),
+    createdAt: toIso(message.created_at), unread: !mine && !message.read_at,
+  };
+}
+
+async function handleChat(request: Request, peer: number, markRead: boolean): Promise<Response> {
+  const { row } = await requireAuth(request);
+  const me = Number(row.id);
+  if (!Number.isSafeInteger(peer) || peer < 1 || peer === me) apiFail(400, 'Μη έγκυρος παραλήπτης.');
+  const db = getDb();
+  if (request.method === 'POST') {
+    const body = await readJsonBody(request, 16384);
+    if (markRead) {
+      const through = Number(body?.through);
+      if (!Number.isSafeInteger(through) || through < 1) apiFail(400, 'Μη έγκυρο μήνυμα.');
+      const { error } = await db.from('chat_messages').update({ read_at: new Date().toISOString() })
+        .eq('sender_id', peer).eq('recipient_id', me).is('read_at', null).lte('id', through);
+      if (error) throwDb(error, 'chat-read');
+      return jsonResponse({ ok: true });
+    }
+    const text = typeof body?.text === 'string' ? body.text.trim() : '';
+    if (!text || text.length > 2000 || text.includes('\0')) apiFail(400, 'Γράψτε μήνυμα έως 2.000 χαρακτήρες.');
+    const { data: target, error: targetError } = await db.from('profiles')
+      .select('id').eq('id', peer).eq('verified', true).maybeSingle();
+    if (targetError) throwDb(targetError, 'chat-recipient');
+    if (!target) apiFail(404, 'Η επιχείρηση δεν είναι διαθέσιμη.');
+    const { data, error } = await db.from('chat_messages')
+      .insert({ sender_id: me, recipient_id: peer, body: text }).select('*').single();
+    if (error) throwDb(error, 'chat-send');
+    return jsonResponse({ ok: true, message: chatMessageDto(data, me) }, 201);
+  }
+
+  const params = new URL(request.url).searchParams;
+  const before = Number(params.get('before'));
+  const after = Number(params.get('after'));
+  if (![before, after].every((n) => Number.isSafeInteger(n) && n >= 0) || (before && after)) {
+    apiFail(400, 'Μη έγκυρο όριο μηνυμάτων.');
+  }
+  let query = db.from('chat_messages').select('*')
+    .or(`and(sender_id.eq.${me},recipient_id.eq.${peer}),and(sender_id.eq.${peer},recipient_id.eq.${me})`);
+  if (before) query = query.lt('id', before);
+  if (after) query = query.gt('id', after);
+  const { data, error } = await query.order('id', { ascending: Boolean(after) }).limit(51);
+  if (error) throwDb(error, 'chat-history');
+  const messages = (data ?? []).slice(0, 50).map((message) => chatMessageDto(message, me));
+  if (!after) messages.reverse();
+  return jsonResponse({ ok: true, messages, hasMore: (data?.length ?? 0) > 50 });
+}
+
+async function handleProfilePhoto(request: Request, match: RegExpExecArray): Promise<Response> {
+  await requireAuth(request);
   const profileId = Number(match[1]);
   const db = getDb();
   const { data, error } = await db.from('profiles').select('photo_path').eq('id', profileId).maybeSingle();
   if (error) throwDb(error, 'profile-photo-redirect');
   const photoPath = data ? str((data as { photo_path?: string | null }).photo_path) : '';
   if (!photoPath) return apiErrorResponse(404, 'Η φωτογραφία δεν βρέθηκε.');
-  return new Response(null, {
-    status: 302,
+  const { data: photo, error: downloadError } = await db.storage.from(BUCKET_PROFILE_PHOTOS).download(photoPath);
+  if (downloadError || !photo) return apiErrorResponse(404, 'Η φωτογραφία δεν βρέθηκε.');
+  return new Response(photo, {
     headers: {
-      Location: publicStorageUrl(BUCKET_PROFILE_PHOTOS, photoPath),
-      'Cache-Control': 'private, max-age=300',
+      'Content-Type': photo.type,
+      'Cache-Control': 'private, no-store',
       'X-Content-Type-Options': 'nosniff',
     },
   });
@@ -1474,13 +1537,23 @@ async function handleProfilePhotoRedirect(_request: Request, match: RegExpExecAr
 // Route handlers: projects, photos, attachments and offers
 // ---------------------------------------------------------------------------
 
-async function handleProjectsList(): Promise<Response> {
+async function handleProjectsList(request: Request): Promise<Response> {
   const db = getDb();
+  const auth = await getAuthContext(request);
   const { data, error } = await db.from('projects').select('*').order('posted_at', { ascending: false });
   if (error) throwDb(error, 'projects-list');
   const projects = (data ?? []) as unknown as ProjectRow[];
-  const dtos = await loadProjectDtos(db, projects);
-  return jsonResponse({ ok: true, projects: dtos });
+  const ownerIds = [...new Set(projects.map((project) => Number(project.profile_id)))];
+  let profiles: Map<number, ProfileRow> | undefined;
+  if (auth && ownerIds.length) {
+    const { data: owners, error: ownerError } = await db.from('profiles')
+      .select('id,company_name,sector,city,vat_number,verified,photo_path,photo_updated_at,description,created_at')
+      .in('id', ownerIds);
+    if (ownerError) throwDb(ownerError, 'project-owners');
+    profiles = new Map(((owners ?? []) as ProfileRow[]).map((profile) => [Number(profile.id), profile]));
+  }
+  const dtos = await loadProjectDtos(db, projects, profiles);
+  return jsonResponse({ ok: true, projects: dtos, companyCount: ownerIds.length });
 }
 
 async function handleProjectCreate(request: Request): Promise<Response> {
@@ -1934,8 +2007,13 @@ async function handleRequest(request: Request): Promise<Response> {
   const method = request.method.toUpperCase();
   let match: RegExpExecArray | null;
 
+  if (method === 'GET' && path === '/chats') return handleChatInbox(request);
+  if ((match = /^\/chats\/(\d+)(\/read)?$/.exec(path)) &&
+      (method === 'POST' || (method === 'GET' && !match[2]))) {
+    return handleChat(request, Number(match[1]), Boolean(match[2]));
+  }
   if (method === 'GET' && (match = /^\/profile\/photo\/(\d+)$/.exec(path))) {
-    return handleProfilePhotoRedirect(request, match);
+    return handleProfilePhoto(request, match);
   }
   if (method === 'GET' && (match = /^\/projects\/photo\/(\d+)$/.exec(path))) {
     return handleProjectPhotoRedirect(request, match);
@@ -1972,7 +2050,7 @@ async function handleRequest(request: Request): Promise<Response> {
     case 'POST /auth/logout':
       return handleLogout(request);
     case 'GET /projects':
-      return handleProjectsList();
+      return handleProjectsList(request);
     case 'POST /projects':
       return handleProjectCreate(request);
     case 'POST /profile/unlock':

@@ -776,6 +776,16 @@
   const profileOffersCount = $('#profile-offers-count');
   const profileProjectsPanel = $('#profile-projects-panel');
   const profileOffersPanel = $('#profile-offers-panel');
+  const profileChatsPanel = $('#profile-chats-panel');
+  const chatDialog = $('#chat-dialog');
+  const chatList = $('#chat-list');
+  const chatHistory = $('#chat-history');
+  const chatMessages = $('#chat-messages');
+  const chatText = $('#chat-text');
+  const chatSend = $('#chat-send');
+  const chatOlder = $('#chat-older');
+  const chatError = $('#chat-error');
+  const chatStatus = $('#chat-status');
   const accountMonogram = $('#account-monogram');
   const accountName = $('#account-name');
   const accountMeta = $('#account-meta');
@@ -1083,7 +1093,7 @@
   }
 
   function setProfileTab(tab) {
-    state.profileTab = tab === 'offers' ? 'offers' : 'projects';
+    state.profileTab = ['offers', 'chats'].includes(tab) ? tab : 'projects';
     $$('[data-profile-tab]', profileDialog).forEach((button) => {
       const active = button.dataset.profileTab === state.profileTab;
       button.classList.toggle('is-active', active);
@@ -1091,6 +1101,7 @@
     });
     if (profileProjectsPanel) profileProjectsPanel.hidden = state.profileTab !== 'projects';
     if (profileOffersPanel) profileOffersPanel.hidden = state.profileTab !== 'offers';
+    profileChatsPanel.hidden = state.profileTab !== 'chats';
   }
 
   function receivedOfferMarkup(offer) {
@@ -1118,6 +1129,14 @@
         <div class="pa-offer__foot">
           <div class="pa-offer__contact">${contact.join('') || '<span>Τα στοιχεία επικοινωνίας είναι διαθέσιμα στο προφίλ της επιχείρησης.</span>'}</div>
           <time>${formatDate(offer.updatedAt)} · ${escapeHtml(offer.id)}</time>
+        </div>
+        <div class="pa-offer__actions">
+          <button class="btn btn--ghost btn--sm" type="button" data-offer-profile="${Number(company.profileId)}">
+            Προβολή εταιρικού προφίλ${icon('arrow-up-right')}
+          </button>
+          <button class="btn btn--primary btn--sm" type="button" data-offer-chat="${Number(company.profileId)}">
+            ${icon('send')}Αποστολή μηνύματος
+          </button>
         </div>
       </article>`;
   }
@@ -1265,6 +1284,8 @@
     const previousId = state.profile?.id || null;
     state.profile = profile || null;
     if (previousId && !state.profile) {
+      clearChats();
+      state.profileTab = 'projects';
       state.publicCompanyCount = new Set(state.projects.map((project) => project.companyId).filter(Boolean)).size;
       companies.length = 0;
       state.projects = state.projects.map(hydrateRemoteProject);
@@ -1306,6 +1327,7 @@
     renderProfileDashboard(state.profile);
     setProfileEditing(false);
     openDialog(profileDialog);
+    refreshInbox();
   }
 
   async function loadSession() {
@@ -1460,6 +1482,7 @@
   });
 
   profileDialog.addEventListener('close', () => {
+    clearTimeout(inboxTimer);
     lockProfileEditing({ notifyServer: true });
   });
 
@@ -1478,9 +1501,24 @@
   }
 
   profileDialog.addEventListener('click', (event) => {
+    if (event.target.closest('[data-show-inbox]')) {
+      showInbox();
+      return;
+    }
+    const offerAction = event.target.closest('[data-offer-profile], [data-offer-chat]');
+    if (offerAction) {
+      const id = Number(offerAction.dataset.offerProfile || offerAction.dataset.offerChat);
+      const company = state.dashboard.myProjects.flatMap((project) => project.receivedOffers || [])
+        .find((offer) => Number(offer.company?.profileId) === id)?.company;
+      if (!company) return;
+      if (offerAction.hasAttribute('data-offer-chat')) openChat(company);
+      else openCompanyDialog(`profile-${id}`, company);
+      return;
+    }
     const tab = event.target.closest('[data-profile-tab]');
     if (tab) {
       setProfileTab(tab.dataset.profileTab);
+      if (state.profileTab === 'chats') refreshInbox();
       return;
     }
 
@@ -2029,7 +2067,10 @@
 
     if (event.target.closest('[data-open-profile-inline]')) {
       projectDialog.close();
-      setTimeout(() => openProfileDialog(), 80);
+      setProfileTab('projects');
+      openProfileDialog().then(() => {
+        if (profileDialog.open) profileActivity.scrollIntoView({ block: 'start' });
+      });
       return;
     }
 
@@ -2042,6 +2083,7 @@
   /* ---------- Company profile dialog ---------- */
 
   function companyDialogMarkup(company) {
+    const own = company.id === `profile-${state.profile.id}`;
     const certifications = company.certifications?.length ? company.certifications : ['Επαληθευμένο email'];
     const samples = company.samples?.length
       ? company.samples.map((sample) => `
@@ -2064,7 +2106,7 @@
               <h2 id="company-dialog-title">${escapeHtml(company.name)}</h2>
               <div class="cd-meta">
                 <span class="verified-inline">${icon('shield-check')}Επαληθευμένη επιχείρηση · Email επαληθευμένο</span>
-                <span class="cd-meta__item">${icon('map-pin')}${escapeHtml(company.city)}</span>
+                ${company.city ? `<span class="cd-meta__item">${icon('map-pin')}${escapeHtml(company.city)}</span>` : ''}
                 ${company.eco ? `<span class="tag-eco">${icon('leaf')}Eco-Verified</span>` : ''}
               </div>
             </div>
@@ -2095,15 +2137,15 @@
             </section>
           </div>
           <aside class="cd-side">
-            <div class="cd-contact">
+            ${own ? '' : `<div class="cd-contact">
               <span class="cd-contact__icon">${icon('send')}</span>
               <h4>Ξεκινήστε μια B2B συνεργασία.</h4>
-              <p>Η επικοινωνία γίνεται απευθείας με την εταιρεία και είναι διαθέσιμη μόνο σε επαληθευμένα μέλη.</p>
-              <button class="btn btn--primary" type="button" data-company-contact="${company.id}">Αποστολή επαγγελματικού μηνύματος${icon('arrow-right')}</button>
-              <button class="text-button" type="button" data-close-dialog>Επιστροφή στα έργα</button>
-            </div>
+              <p>Στείλτε ιδιωτικό μήνυμα απευθείας στην επιχείρηση.</p>
+              <button class="btn btn--primary" type="button" data-company-contact>Αποστολή μηνύματος${icon('arrow-right')}</button>
+              <button class="text-button" type="button" data-close-dialog>Επιστροφή</button>
+            </div>`}
             <div class="cd-info">
-              <div class="cd-info__row">${icon('map-pin')}<span><strong>Έδρα</strong>${escapeHtml(company.city)}, Ελλάδα</span></div>
+              ${company.city ? `<div class="cd-info__row">${icon('map-pin')}<span><strong>Έδρα</strong>${escapeHtml(company.city)}, Ελλάδα</span></div>` : ''}
               <div class="cd-info__row">${icon('shield-check')}<span><strong>Email</strong>Επαληθευμένο</span></div>
               ${company.taxId ? `<div class="cd-info__row">${icon('file')}<span><strong>ΑΦΜ</strong>${escapeHtml(company.taxId)}</span></div>` : ''}
               <div class="cd-info__row">${icon('calendar')}<span><strong>Μέλος από</strong>${company.since}</span></div>
@@ -2114,25 +2156,263 @@
       </div>`;
   }
 
-  function openCompanyDialog(companyId) {
-    const company = companies.find((item) => item.id === companyId) || (companyId === demoCompany.id ? demoCompany : null);
-    if (!company) return;
+  function openCompanyDialog(companyId, offerCompany = null) {
     if (isGuest()) {
       openLoginDialog({ pendingAction: null, reason: 'company' });
       showToast('Συνδεθείτε ή εγγραφείτε για να δείτε τα στοιχεία της επιχείρησης.', 'error');
       return;
     }
+    // A bidder may have no listings, so their profile need not be in the directory.
+    const company = offerCompany ? {
+      ...demoCompany, ...offerCompany, id: companyId, monogram: offerCompany.initials,
+      field: offerCompany.sector, taxId: offerCompany.vatDisplay,
+    } : companies.find((item) => item.id === companyId);
+    if (!company) return;
     companyDialogContent.innerHTML = companyDialogMarkup(company);
+    const contact = $('[data-company-contact]', companyDialogContent);
+    contact?.addEventListener('click', () => {
+      companyDialog.close();
+      openChat({ ...company, profileId: Number(companyId.slice('profile-'.length)) });
+    });
     companyDialogContent.scrollTop = 0;
     openDialog(companyDialog);
   }
 
-  companyDialogContent.addEventListener('click', (event) => {
-    const contact = event.target.closest('[data-company-contact]');
-    if (!contact) return;
-    companyDialog.close();
-    openDialog(loginDialog);
-    showToast('Συνδεθείτε με την εταιρεία σας για απευθείας επικοινωνία.');
+  /* ---------- Private company conversations ---------- */
+
+  let inbox = [];
+  let inboxTimer;
+  let inboxVersion = 0;
+  let activeChat = null;
+  const chatTime = new Intl.DateTimeFormat('el-GR', {
+    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+  });
+
+  function renderInbox() {
+    const unread = inbox.reduce((total, chat) => total + chat.unread, 0);
+    $('#profile-chats-count').textContent = String(inbox.length);
+    $('#inbox-unread').textContent = String(unread);
+    $('#inbox-unread').hidden = !unread;
+    $('#inbox-tab').classList.toggle('has-unread', Boolean(unread));
+    chatList.innerHTML = inbox.length ? inbox.map((chat) => `
+      <button type="button" class="chat-row${chat.unread ? ' is-unread' : ''}" data-chat-peer="${Number(chat.profileId)}">
+        ${avatarMarkup(chat.initials, chat.photoUrl, 'monogram monogram--sm')}
+        <span class="chat-row__body">
+          <strong>${escapeHtml(chat.name)}</strong>
+          <span>${chat.mine ? 'Εσείς: ' : ''}${escapeHtml(chat.preview)}</span>
+        </span>
+        <span class="chat-row__meta">
+          <time>${chatTime.format(new Date(chat.updatedAt))}</time>
+          ${chat.unread ? `<span class="chat-unread" aria-label="${Number(chat.unread)} αδιάβαστα">${Number(chat.unread)}</span>` : ''}
+        </span>
+      </button>`).join('') : `
+      <div class="pa-empty-state">
+        <span class="pa-empty-state__icon">${icon('mail')}</span>
+        <p>Δεν έχετε ακόμη συνομιλίες. Στείλτε μήνυμα από μια προσφορά ή ένα εταιρικό προφίλ.</p>
+      </div>`;
+  }
+
+  function chatRequestFailed(error) {
+    if (error.status !== 401) return false;
+    setAuthProfile(null);
+    showToast('Η συνεδρία έληξε. Συνδεθείτε ξανά για τα μηνύματά σας.', 'error');
+    return true;
+  }
+
+  async function refreshInbox() {
+    clearTimeout(inboxTimer);
+    if (!state.profile || !profileDialog.open || chatDialog.open || document.hidden) return;
+    const version = ++inboxVersion;
+    if (!chatList.childElementCount) chatList.textContent = 'Φόρτωση συνομιλιών…';
+    try {
+      const payload = await apiRequest('/api/chats');
+      if (version !== inboxVersion) return;
+      if (!chatList.childElementCount || JSON.stringify(inbox) !== JSON.stringify(payload.chats)) {
+        inbox = payload.chats;
+        renderInbox();
+      }
+      $('#inbox-retry').hidden = true;
+      setFormError($('#inbox-error'), '');
+    } catch (error) {
+      if (version !== inboxVersion || chatRequestFailed(error)) return;
+      if (!chatList.childElementCount) chatList.textContent = '';
+      setFormError($('#inbox-error'), error.message);
+      $('#inbox-retry').hidden = false;
+    } finally {
+      if (version === inboxVersion && profileDialog.open && !chatDialog.open && !document.hidden) {
+        inboxTimer = setTimeout(refreshInbox, 15000);
+      }
+    }
+  }
+
+  async function showInbox() {
+    if (chatDialog.open) chatDialog.close();
+    if (!profileDialog.open) await openProfileDialog();
+    if (!profileDialog.open) return;
+    setProfileTab('chats');
+    $('#inbox-tab').focus({ preventScroll: true });
+    profileActivity.scrollIntoView({ block: 'start' });
+  }
+
+  $('#inbox-retry').addEventListener('click', refreshInbox);
+  chatList.addEventListener('click', (event) => {
+    const row = event.target.closest('[data-chat-peer]');
+    if (row) openChat(inbox.find((chat) => chat.profileId === Number(row.dataset.chatPeer)));
+  });
+  $('[data-show-inbox]', chatDialog).addEventListener('click', showInbox);
+
+  function clearChats() {
+    ++inboxVersion;
+    clearTimeout(inboxTimer);
+    if (chatDialog.open) chatDialog.close();
+    resetThread();
+    inbox = [];
+    renderInbox();
+    chatList.replaceChildren();
+    setFormError($('#inbox-error'), '');
+    $('#inbox-retry').hidden = true;
+  }
+
+  function resetThread() {
+    clearTimeout(activeChat?.timer);
+    activeChat = null;
+    chatMessages.replaceChildren();
+    chatStatus.textContent = '';
+    chatOlder.hidden = true;
+    chatText.value = '';
+    chatText.disabled = false;
+    chatSend.disabled = true;
+    $('#chat-name').textContent = '';
+    $('#chat-avatar').replaceChildren();
+    setFormError(chatError, '');
+  }
+
+  function openChat(peer) {
+    if (!state.profile || !peer?.profileId || Number(peer.profileId) === Number(state.profile.id)) return;
+    clearTimeout(inboxTimer);
+    resetThread();
+    activeChat = { path: `/api/chats/${Number(peer.profileId)}`, cursor: 0, oldest: 0, ids: new Set() };
+    $('#chat-name').textContent = peer.name;
+    setAvatar($('#chat-avatar'), peer.initials || peer.monogram, peer.photoUrl);
+    chatStatus.textContent = 'Φόρτωση μηνυμάτων…';
+    openDialog(chatDialog);
+    loadThread();
+    chatText.focus({ preventScroll: true });
+  }
+
+  function addMessages(thread, messages, older = false) {
+    const distance = chatHistory.scrollHeight - chatHistory.scrollTop;
+    const follow = distance <= chatHistory.clientHeight + 60 || !thread.ids.size;
+    const fragment = document.createDocumentFragment();
+    for (const message of messages) {
+      if (thread.ids.has(message.id)) continue;
+      thread.ids.add(message.id);
+      const bubble = document.createElement('div');
+      bubble.className = `chat-bubble${message.mine ? ' is-mine' : ''}`;
+      const text = document.createElement('p');
+      text.textContent = message.text;
+      const time = document.createElement('time');
+      time.dateTime = message.createdAt;
+      time.textContent = chatTime.format(new Date(message.createdAt));
+      bubble.append(text, time);
+      fragment.append(bubble);
+    }
+    if (older) chatMessages.prepend(fragment);
+    else chatMessages.append(fragment);
+    chatStatus.textContent = thread.ids.size ? '' : 'Στείλτε το πρώτο μήνυμα για να ξεκινήσετε τη συνομιλία.';
+    if (older) chatHistory.scrollTop = chatHistory.scrollHeight - distance;
+    else if (follow) chatHistory.scrollTop = chatHistory.scrollHeight;
+  }
+
+  async function loadThread(older = false) {
+    const thread = activeChat;
+    if (!thread || thread.loading || !chatDialog.open || document.hidden) return;
+    clearTimeout(thread.timer);
+    thread.loading = true;
+    chatOlder.disabled = true;
+    const forward = !older && thread.cursor > 0;
+    const query = older ? `?before=${thread.oldest}` : forward ? `?after=${thread.cursor}` : '';
+    let delay = 5000;
+    try {
+      const { messages, hasMore } = await apiRequest(thread.path + query);
+      if (thread !== activeChat || !chatDialog.open) return;
+      if (!forward) thread.oldest = messages[0]?.id || thread.oldest;
+      if (!older && messages.length) thread.cursor = messages[messages.length - 1].id;
+      addMessages(thread, messages, older);
+      if (!forward) {
+        const previousHeight = chatHistory.scrollHeight;
+        chatOlder.hidden = !hasMore;
+        chatHistory.scrollTop += chatHistory.scrollHeight - previousHeight;
+      }
+      if (forward && hasMore) delay = 0;
+      if (messages.some((message) => message.unread)) thread.readThrough = thread.cursor;
+      if (thread.readThrough && !document.hidden) {
+        await apiRequest(`${thread.path}/read`, { method: 'POST', body: { through: thread.readThrough } });
+        thread.readThrough = 0;
+      }
+      if (thread === activeChat && !thread.sendError) setFormError(chatError, '');
+    } catch (error) {
+      if (thread !== activeChat || chatRequestFailed(error)) return;
+      setFormError(chatError, error.message);
+      chatStatus.textContent = 'Η σύνδεση θα επαναληφθεί αυτόματα.';
+      delay = 10000;
+    } finally {
+      thread.loading = false;
+      if (thread === activeChat && chatDialog.open) {
+        chatOlder.disabled = false;
+        if (!document.hidden) thread.timer = setTimeout(() => loadThread(), thread.refresh ? 0 : delay);
+        thread.refresh = false;
+      }
+    }
+  }
+
+  chatOlder.addEventListener('click', () => loadThread(true));
+  chatDialog.addEventListener('close', () => {
+    if (chatDialog.open) return;
+    resetThread();
+    refreshInbox();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (chatDialog.open) loadThread();
+    else if (profileDialog.open) refreshInbox();
+  });
+  chatText.addEventListener('input', () => {
+    chatSend.disabled = !chatText.value.trim();
+  });
+  chatText.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      if (!chatSend.disabled) $('#chat-form').requestSubmit();
+    }
+  });
+  $('#chat-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const thread = activeChat;
+    const text = chatText.value.trim();
+    if (!thread || !text || chatSend.disabled) return;
+    chatText.disabled = chatSend.disabled = true;
+    setFormError(chatError, '');
+    try {
+      await apiRequest(thread.path, { method: 'POST', body: { text } });
+      if (activeChat !== thread) return;
+      thread.sendError = false;
+      chatText.value = '';
+      chatHistory.scrollTop = chatHistory.scrollHeight;
+      // Read from the previous cursor to include any reply that crossed the send.
+      if (thread.loading) thread.refresh = true;
+      else loadThread();
+    } catch (error) {
+      if (activeChat !== thread || chatRequestFailed(error)) return;
+      thread.sendError = true;
+      setFormError(chatError, error.message);
+    } finally {
+      if (activeChat === thread) {
+        chatText.disabled = false;
+        chatSend.disabled = !chatText.value.trim();
+        chatText.focus({ preventScroll: true });
+      }
+    }
   });
 
   /* ---------- Post a project ---------- */
@@ -3034,6 +3314,7 @@
           <li>Εταιρικά στοιχεία: επωνυμία, δραστηριότητα, διεύθυνση και προαιρετικά ΑΦΜ/ΓΕΜΗ.</li>
           <li>Στοιχεία εκπροσώπου: ονοματεπώνυμο, εταιρικό email και τηλέφωνο.</li>
           <li>Φωτογραφία προφίλ, εφόσον την ανεβάσετε, και περιεχόμενο αγγελιών, προσφορών ή τεχνικών αρχείων.</li>
+          <li>Ιδιωτικά μηνύματα, συμμετέχουσες επιχειρήσεις και χρόνοι αποστολής και ανάγνωσης. Το ιστορικό κάθε συνομιλίας είναι διαθέσιμο μόνο στους δύο συμμετέχοντες.</li>
           <li>Τεχνικά δεδομένα ασφαλείας και αρχεία καταγραφής πρόσβασης.</li>
         </ul>
         <h3>Σκοπός και νομική βάση</h3>
@@ -3235,4 +3516,3 @@
 
   syncScrollLock();
 })();
-

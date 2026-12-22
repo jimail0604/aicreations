@@ -180,20 +180,20 @@ function Send-VerificationEmail {
   $safeCompany = [System.Net.WebUtility]::HtmlEncode($CompanyName)
   $body = @"
 <div style="font-family:Arial,Helvetica,sans-serif;color:#18181B;line-height:1.6;max-width:560px">
-  <p style="font-size:12px;letter-spacing:.12em;color:#8E5622;text-transform:uppercase">B2B ΕΡΓΟ // NETWORK</p>
+  <p style="font-size:12px;letter-spacing:.12em;color:#008271;text-transform:uppercase">BiToBi</p>
   <h2 style="font-size:22px;margin:12px 0">Επαλήθευση εταιρικού email</h2>
   <p>Καλώς ήρθατε, <strong>$safeCompany</strong>.</p>
   <p>Ο κωδικός επαλήθευσης για τον λογαριασμό σας είναι:</p>
   <p style="font-size:30px;font-weight:700;letter-spacing:8px;margin:22px 0;color:#1E3A5F">$Code</p>
   <p>Ο κωδικός ισχύει για $verificationLifetimeMinutes λεπτά. Αν δεν δημιουργήσατε εσείς τον λογαριασμό, αγνοήστε αυτό το μήνυμα.</p>
-  <p style="margin-top:24px;font-size:12px;color:#6B6B73">B2B ΕΡΓΟ // NETWORK — Επαληθευμένες ελληνικές επιχειρήσεις</p>
+  <p style="margin-top:24px;font-size:12px;color:#6B6B73">BiToBi — Επαληθευμένες ελληνικές επιχειρήσεις</p>
 </div>
 "@
 
   $mailParams = @{
     To = $Email
     From = $from
-    Subject = 'Ο κωδικός επαλήθευσης email σας — B2B ΕΡΓΟ // NETWORK'
+    Subject = 'Ο κωδικός επαλήθευσης email σας — BiToBi'
     Body = $body
     BodyAsHtml = $true
     SmtpServer = $smtpHost
@@ -373,7 +373,7 @@ function Get-ProfileRowByEmail {
 }
 
 function ConvertTo-ProjectDto {
-  param($Row)
+  param($Row, [bool]$RevealIdentity = $false)
   $postedAt = [datetime]$Row['PostedAt']
   $deliveryDate = [datetime]$Row['DeliveryDate']
   $description = Get-RowString $Row 'Description'
@@ -409,27 +409,20 @@ function ConvertTo-ProjectDto {
   if ($bidsDeadline -gt $deliveryUtc) { $bidsDeadline = $deliveryUtc.AddDays(-1) }
   if ($bidsDeadline -lt $postedUtc) { $bidsDeadline = $postedUtc }
 
-  $profileId = [int]$Row['ProfileId']
-  $companyName = Get-RowString $Row 'CompanyName'
-  $vat = Get-RowString $Row 'VatNumber'
-  $profileCreatedAt = [datetime]$Row['ProfileCreatedAt']
-  $companyDescription = Get-RowString $Row 'CompanyDescription'
-  $companyPhotoUrl = ''
-  $hasCompanyPhoto = $false
-  if (-not $Row.IsNull('HasPhoto')) { $hasCompanyPhoto = ([int]$Row['HasPhoto'] -eq 1) }
-  if ($hasCompanyPhoto) {
-    $photoVersion = 0
-    if (-not $Row.IsNull('ProfilePhotoUpdatedAt')) { $photoVersion = ([datetime]$Row['ProfilePhotoUpdatedAt']).Ticks }
-    $companyPhotoUrl = "/api/profile/photo/$profileId`?v=$photoVersion"
-  }
-
-  return [ordered]@{
-    id = Get-RowString $Row 'Reference'
-    dbId = [int]$Row['Id']
-    isRemote = $true
-    photos = @()
-    companyId = "profile-$profileId"
-    company = [ordered]@{
+  $company = if ($RevealIdentity) {
+    $profileId = [int]$Row['ProfileId']
+    $companyName = Get-RowString $Row 'CompanyName'
+    $vat = Get-RowString $Row 'VatNumber'
+    $profileCreatedAt = [datetime]$Row['ProfileCreatedAt']
+    $companyDescription = Get-RowString $Row 'CompanyDescription'
+    $companyPhotoUrl = ''
+    $hasCompanyPhoto = ([int]$Row['HasPhoto'] -eq 1)
+    if ($hasCompanyPhoto) {
+      $photoVersion = 0
+      if (-not $Row.IsNull('ProfilePhotoUpdatedAt')) { $photoVersion = ([datetime]$Row['ProfilePhotoUpdatedAt']).Ticks }
+      $companyPhotoUrl = "/api/profile/photo/$profileId`?v=$photoVersion"
+    }
+    [ordered]@{
       id = "profile-$profileId"
       profileId = $profileId
       name = $companyName
@@ -448,6 +441,17 @@ function ConvertTo-ProjectDto {
       description = $companyDescription
       since = $profileCreatedAt.Year
     }
+  } else {
+    @{ masked = $true }
+  }
+
+  return [ordered]@{
+    id = Get-RowString $Row 'Reference'
+    dbId = [int]$Row['Id']
+    isRemote = $true
+    photos = @()
+    companyId = $company.id
+    company = $company
     category = Get-RowString $Row 'Category'
     title = Get-RowString $Row 'Title'
     summary = $summary
@@ -535,6 +539,8 @@ function Add-ProjectMediaToDto {
   $Project.photos = @(Get-ProjectPhotoDtos -Connection $Connection -ProjectId ([int]$Project.dbId))
   $files = @(Get-ProjectAttachmentDtos -Connection $Connection -ProjectId ([int]$Project.dbId))
   if ($files.Count -gt 0) { $Project.attachments = $files }
+  $Project.attachmentCount = $Project.attachments.Count
+  if ($Project.company.masked) { $Project.attachments = @() }
   return $Project
 }
 
@@ -794,6 +800,20 @@ BEGIN
   CREATE INDEX IX_ProjectOffers_ProfileId ON dbo.ProjectOffers(ProfileId);
   CREATE INDEX IX_ProjectOffers_ProjectId ON dbo.ProjectOffers(ProjectId);
 END
+IF OBJECT_ID(N'dbo.ChatMessages', N'U') IS NULL
+BEGIN
+  CREATE TABLE dbo.ChatMessages (
+    Id BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    SenderId INT NOT NULL REFERENCES dbo.Profiles(Id),
+    RecipientId INT NOT NULL REFERENCES dbo.Profiles(Id),
+    Body NVARCHAR(2000) NOT NULL CHECK (LEN(Body) > 0),
+    CreatedAt DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(),
+    ReadAt DATETIME2(3) NULL,
+    CHECK (SenderId <> RecipientId)
+  );
+  CREATE INDEX IX_ChatSender ON dbo.ChatMessages(SenderId, RecipientId, Id DESC);
+  CREATE INDEX IX_ChatRecipient ON dbo.ChatMessages(RecipientId, SenderId, Id DESC);
+END
 '@ | Out-Null
 
     $demoEmail = 'demo@archeton.gr'
@@ -933,12 +953,161 @@ function Send-StaticFile {
 # API
 # ---------------------------------------------------------------------------
 
+function ConvertTo-ChatMessage {
+  param($Row, [int]$Me)
+  $mine = [int]$Row['SenderId'] -eq $Me
+  return [ordered]@{
+    id = [long]$Row['Id']
+    mine = $mine
+    text = Get-RowString $Row 'Body'
+    createdAt = ([datetime]$Row['CreatedAt']).ToString('o') + 'Z'
+    unread = (-not $mine -and $Row.IsNull('ReadAt'))
+  }
+}
+
+function Handle-ChatRequest {
+  param($Context, $Method, $PeerId, [bool]$MarkRead)
+  $current = Get-AuthenticatedProfile -Context $Context
+  if ($null -eq $current) {
+    Write-ApiError $Context 401 'Απαιτείται σύνδεση.'
+    return
+  }
+  $me = [int]$current.id
+  $connection = New-SqlConnection $appConnectionString
+  try {
+    if (!$PeerId) {
+      $rows = Invoke-SqlTable $connection -Parameters @{ me = $me } -Sql @'
+WITH Sides AS (
+  SELECT Id, RecipientId AS PeerId, Body, CreatedAt, 1 AS Mine, 0 AS Unread
+  FROM dbo.ChatMessages WHERE SenderId = @me
+  UNION ALL
+  SELECT Id, SenderId, Body, CreatedAt, 0, CASE WHEN ReadAt IS NULL THEN 1 ELSE 0 END
+  FROM dbo.ChatMessages WHERE RecipientId = @me
+), Ranked AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY PeerId ORDER BY Id DESC) AS Pos,
+         SUM(Unread) OVER (PARTITION BY PeerId) AS UnreadCount FROM Sides
+)
+SELECT r.PeerId, r.Mine, r.CreatedAt, LEFT(r.Body, 140) AS Preview, r.UnreadCount,
+       p.CompanyName, p.PhotoUpdatedAt, CASE WHEN p.PhotoData IS NULL THEN 0 ELSE 1 END AS HasPhoto
+FROM Ranked r JOIN dbo.Profiles p ON p.Id = r.PeerId
+WHERE r.Pos = 1 ORDER BY r.Id DESC
+'@
+      $chats = foreach ($row in $rows.Rows) {
+        $id = [int]$row['PeerId']
+        $name = Get-RowString $row 'CompanyName'
+        $photo = ''
+        if ([int]$row['HasPhoto']) {
+          $v = if ($row.IsNull('PhotoUpdatedAt')) { 0 } else { ([datetime]$row['PhotoUpdatedAt']).Ticks }
+          $photo = "/api/profile/photo/$id`?v=$v"
+        }
+        [ordered]@{
+          profileId = $id
+          name = $name
+          initials = Get-CompanyInitials $name
+          photoUrl = $photo
+          preview = Get-RowString $row 'Preview'
+          mine = [bool]$row['Mine']
+          updatedAt = ([datetime]$row['CreatedAt']).ToString('o') + 'Z'
+          unread = [int]$row['UnreadCount']
+        }
+      }
+      Write-JsonResponse $Context 200 @{ ok = $true; chats = @($chats) }
+      return
+    }
+
+    $peer = 0
+    if (![int]::TryParse($PeerId, [ref]$peer) -or $peer -le 0 -or $peer -eq $me) {
+      Write-ApiError $Context 400 'Μη έγκυρος παραλήπτης.'
+      return
+    }
+    $params = @{ me = $me; peer = $peer }
+    if ($Method -eq 'POST') {
+      $body = Read-JsonBody -Context $Context -MaxBytes 16384
+      if ($MarkRead) {
+        $through = 0L
+        if (![long]::TryParse([string]$body.through, [ref]$through) -or $through -le 0) {
+          Write-ApiError $Context 400 'Μη έγκυρο μήνυμα.'
+          return
+        }
+        $params.through = $through
+        Invoke-SqlNonQuery $connection -Parameters $params -Sql @'
+UPDATE dbo.ChatMessages SET ReadAt = SYSUTCDATETIME()
+WHERE RecipientId = @me AND SenderId = @peer AND ReadAt IS NULL AND Id <= @through
+'@ | Out-Null
+        Write-JsonResponse $Context 200 @{ ok = $true }
+        return
+      }
+      $text = Get-BodyString $body 'text'
+      if ($body.text -isnot [string] -or !$text -or $text.Length -gt 2000 -or $text.Contains([char]0)) {
+        Write-ApiError $Context 400 'Γράψτε μήνυμα έως 2.000 χαρακτήρες.'
+        return
+      }
+      $params.text = $text
+      $result = Invoke-SqlTable $connection -Parameters $params -Sql @'
+INSERT INTO dbo.ChatMessages (SenderId, RecipientId, Body)
+OUTPUT inserted.*
+SELECT @me, Id, @text FROM dbo.Profiles WHERE Id = @peer AND Verified = 1
+'@
+      if (!$result.Rows.Count) {
+        Write-ApiError $Context 404 'Η επιχείρηση δεν είναι διαθέσιμη.'
+        return
+      }
+      Write-JsonResponse $Context 201 @{ ok = $true; message = ConvertTo-ChatMessage $result.Rows[0] $me }
+      return
+    }
+
+    foreach ($key in @('before', 'after')) {
+      $raw = $Context.Request.QueryString[$key]
+      $cursor = 0L
+      if ($raw -and (![long]::TryParse($raw, [ref]$cursor) -or $cursor -lt 0)) {
+        Write-ApiError $Context 400 'Μη έγκυρο όριο μηνυμάτων.'
+        return
+      }
+      $params[$key] = $cursor
+    }
+    if ($params.before -and $params.after) {
+      Write-ApiError $Context 400 'Μη έγκυρο όριο μηνυμάτων.'
+      return
+    }
+    $order = if ($params.after) { 'ASC' } else { 'DESC' }
+    $rows = Invoke-SqlTable $connection -Parameters $params -Sql @"
+SELECT TOP (51) * FROM dbo.ChatMessages
+WHERE ((SenderId = @me AND RecipientId = @peer) OR (SenderId = @peer AND RecipientId = @me))
+  AND Id > @after AND (@before = 0 OR Id < @before)
+ORDER BY Id $order
+"@
+    $messages = @()
+    foreach ($row in $rows.Rows) {
+      if ($messages.Count -eq 50) { break }
+      $messages += ConvertTo-ChatMessage $row $me
+    }
+    if (!$params.after) { [array]::Reverse($messages) }
+    Write-JsonResponse $Context 200 @{ ok = $true; messages = $messages; hasMore = ($rows.Rows.Count -gt 50) }
+  } finally {
+    $connection.Close()
+  }
+}
+
 function Handle-ApiRequest {
   param($Context, [string]$RequestPath, [string]$Method)
   $route = "$Method $RequestPath"
 
+  if ($route -eq 'GET /api/chats') {
+    Handle-ChatRequest $Context $Method $null $false
+    return
+  }
+  if ($RequestPath -match '^/api/chats/([0-9]+)(/read)?$' -and
+      ($Method -eq 'POST' -or ($Method -eq 'GET' -and !$Matches[2]))) {
+    Handle-ChatRequest $Context $Method $Matches[1] ([bool]$Matches[2])
+    return
+  }
+
   if ($Method -eq 'GET' -and $RequestPath -match '^/api/profile/photo/(\d+)$') {
     $photoProfileId = [int]$Matches[1]
+    if ($null -eq (Get-AuthenticatedProfile -Context $Context)) {
+      Write-ApiError -Context $Context -StatusCode 401 -Message 'Απαιτείται σύνδεση.'
+      return
+    }
     $connection = New-SqlConnection $appConnectionString
     try {
       $table = Invoke-SqlTable -Connection $connection -Sql @'
@@ -960,7 +1129,7 @@ SELECT TOP 1 PhotoData, PhotoContentType FROM dbo.Profiles WHERE Id = @id
       }
       $Context.Response.StatusCode = 200
       $Context.Response.ContentType = $contentType
-      $Context.Response.Headers['Cache-Control'] = 'private, max-age=300'
+      $Context.Response.Headers['Cache-Control'] = 'private, no-store'
       $Context.Response.ContentLength64 = $bytes.Length
       $Context.Response.OutputStream.Write($bytes, 0, $bytes.Length)
       $Context.Response.OutputStream.Close()
@@ -1633,7 +1802,10 @@ SELECT TOP 1 ProfileId FROM dbo.Sessions WHERE Token = @token
     'GET /api/projects' {
       $connection = New-SqlConnection $appConnectionString
       try {
-        $table = Invoke-SqlTable -Connection $connection -Sql @'
+        $current = Get-AuthenticatedProfile -Context $Context
+        $revealIdentity = $null -ne $current
+        $listSql = if ($revealIdentity) {
+          @'
 SELECT p.*, pr.CompanyName, pr.Sector, pr.City, pr.VatNumber,
        pr.Description AS CompanyDescription, pr.CreatedAt AS ProfileCreatedAt, pr.Verified,
        CASE WHEN pr.PhotoData IS NULL THEN 0 ELSE 1 END AS HasPhoto,
@@ -1642,12 +1814,18 @@ FROM dbo.Projects AS p
 INNER JOIN dbo.Profiles AS pr ON pr.Id = p.ProfileId
 ORDER BY p.PostedAt DESC
 '@
+        } else {
+          'SELECT * FROM dbo.Projects ORDER BY PostedAt DESC'
+        }
+        $table = Invoke-SqlTable -Connection $connection -Sql $listSql
         $projects = @()
+        $owners = @{}
         foreach ($row in $table.Rows) {
-          $project = ConvertTo-ProjectDto $row
+          $owners[[int]$row['ProfileId']] = $true
+          $project = ConvertTo-ProjectDto $row -RevealIdentity:$revealIdentity
           $projects += (Add-ProjectMediaToDto -Connection $connection -Project $project)
         }
-        Write-JsonResponse -Context $Context -StatusCode 200 -Payload @{ ok = $true; projects = @($projects) }
+        Write-JsonResponse -Context $Context -StatusCode 200 -Payload @{ ok = $true; projects = @($projects); companyCount = $owners.Count }
         return
       } finally {
         $connection.Close()
@@ -1779,7 +1957,7 @@ SELECT CAST(SCOPE_IDENTITY() AS INT);
         }
 
         $table = Get-ProjectRowById -Connection $connection -ProjectId ([int]$projectId)
-        $project = Add-ProjectMediaToDto -Connection $connection -Project (ConvertTo-ProjectDto $table.Rows[0])
+        $project = Add-ProjectMediaToDto -Connection $connection -Project (ConvertTo-ProjectDto $table.Rows[0] -RevealIdentity $true)
         Write-JsonResponse -Context $Context -StatusCode 201 -Payload @{ ok = $true; project = $project; message = 'Το έργο δημοσιεύθηκε.' }
         return
       } finally {
@@ -1865,9 +2043,10 @@ WHERE p.ProfileId = @profileId
 ORDER BY p.PostedAt DESC
 '@ -Parameters @{ profileId = [int]$current.id }
         foreach ($row in $projectTable.Rows) {
-          $project = Add-ProjectMediaToDto -Connection $connection -Project (ConvertTo-ProjectDto $row)
+          $project = Add-ProjectMediaToDto -Connection $connection -Project (ConvertTo-ProjectDto $row -RevealIdentity $true)
           $offerTable = Invoke-SqlTable -Connection $connection -Sql @'
 SELECT o.*, pr.CompanyName, pr.ContactName, pr.Email, pr.Phone, pr.City, pr.VatNumber,
+       pr.Sector, pr.Description AS CompanyDescription, pr.CreatedAt AS ProfileCreatedAt,
        CASE WHEN pr.PhotoData IS NULL THEN 0 ELSE 1 END AS HasPhoto,
        pr.PhotoUpdatedAt AS PhotoUpdatedAt
 FROM dbo.ProjectOffers AS o
@@ -1895,9 +2074,13 @@ ORDER BY o.Price ASC, o.UpdatedAt DESC
               createdAt = ([datetime]$offerRow['CreatedAt']).ToString('o')
               updatedAt = ([datetime]$offerRow['UpdatedAt']).ToString('o')
               company = [ordered]@{
+                id = "profile-$offerProfileId"
                 profileId = $offerProfileId
                 name = $offerCompanyName
                 initials = Get-CompanyInitials $offerCompanyName
+                sector = Get-RowString $offerRow 'Sector'
+                description = Get-RowString $offerRow 'CompanyDescription'
+                since = ([datetime]$offerRow['ProfileCreatedAt']).Year
                 contactName = Get-RowString $offerRow 'ContactName'
                 email = Get-RowString $offerRow 'Email'
                 phone = Get-RowString $offerRow 'Phone'
@@ -2116,12 +2299,12 @@ ORDER BY o.UpdatedAt DESC
 # ---------------------------------------------------------------------------
 
 Write-Host ''
-Write-Host '  B2B ΕΡΓΟ // NETWORK' -ForegroundColor Cyan
+Write-Host '  BiToBi' -ForegroundColor Cyan
 Write-Host '  Τοπικός server & βάση δεδομένων' -ForegroundColor DarkGray
 Write-Host ''
 
 try {
-  $Host.UI.RawUI.WindowTitle = 'B2B ΕΡΓΟ // NETWORK — Server'
+  $Host.UI.RawUI.WindowTitle = 'BiToBi — Server'
 } catch { }
 
 Initialize-Database

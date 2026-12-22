@@ -723,7 +723,8 @@
     }
 
     .profile-tab.is-active {
-      color: var(--btb-primary);
+      color: #fff;
+      background: var(--btb-primary);
       border-color: var(--btb-primary);
     }
 
@@ -1579,7 +1580,10 @@
         <div class="dialog__head-copy">
           <span class="eyebrow"><span class="eyebrow__index">ΠΡΟΦΙΛ</span><span class="eyebrow__rule"></span>Εταιρικό dashboard</span>
           <h2 id="profile-dialog-title">Το Dashboard σας</h2>
-          <p>Διαχειριστείτε τα στοιχεία της επιχείρησης και το προφίλ που βλέπουν οι συνεργάτες σας.</p>
+          <button class="text-button inbox-shortcut" type="button" data-show-inbox>
+            <svg class="icon icon--sm"><use href="#i-mail"/></svg>Μηνύματα
+            <span class="chat-unread" id="inbox-unread" hidden></span>
+          </button>
         </div>
         <button class="dialog__close" type="button" data-close-dialog aria-label="Κλείσιμο">
           <svg class="icon"><use href="#i-close"/></svg>
@@ -1717,19 +1721,21 @@
           </div>
         </form>
 
-        <section class="profile-activity" id="profile-activity" aria-label="Τα έργα και οι προσφορές σας">
+        <section class="profile-activity" id="profile-activity" aria-label="Η δραστηριότητά σας">
           <div class="profile-activity__head">
             <div>
-              <h3>Τα έργα &amp; οι προσφορές σας</h3>
-              <p>Δείτε τις αγγελίες που έχετε δημοσιεύσει, τις προσφορές που λάβατε και τις προσφορές που έχετε υποβάλει.</p>
+              <h3>Η δραστηριότητά σας</h3>
             </div>
           </div>
-          <div class="profile-tabs" role="tablist" aria-label="Έργα και προσφορές">
+          <div class="profile-tabs" role="tablist" aria-label="Έργα, προσφορές και μηνύματα">
             <button class="profile-tab is-active" type="button" role="tab" aria-selected="true" data-profile-tab="projects">
               Οι αγγελίες μου <span class="profile-tab__count" id="profile-projects-count">0</span>
             </button>
             <button class="profile-tab" type="button" role="tab" aria-selected="false" data-profile-tab="offers">
               Οι προσφορές μου <span class="profile-tab__count" id="profile-offers-count">0</span>
+            </button>
+            <button class="profile-tab" type="button" role="tab" aria-selected="false" data-profile-tab="chats" id="inbox-tab" aria-controls="profile-chats-panel">
+              Μηνύματα <span class="profile-tab__count" id="profile-chats-count">0</span>
             </button>
           </div>
           <div class="profile-panel" id="profile-projects-panel" role="tabpanel">
@@ -1738,8 +1744,43 @@
           <div class="profile-panel" id="profile-offers-panel" role="tabpanel" hidden>
             <div id="profile-offers-list"></div>
           </div>
+          <div class="profile-panel" id="profile-chats-panel" role="tabpanel" aria-labelledby="inbox-tab" hidden>
+            <div class="chat-list" id="chat-list"></div>
+            <p class="form-error" id="inbox-error" role="alert" hidden></p>
+            <button class="text-button" type="button" id="inbox-retry" hidden>Νέα προσπάθεια</button>
+          </div>
         </section>
       </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog dialog--chat" id="chat-dialog" aria-labelledby="chat-name">
+    <div class="dialog__shell">
+      <header class="chat-head">
+        <span class="monogram" id="chat-avatar"></span>
+        <div class="chat-head__body">
+          <h2 id="chat-name"></h2>
+          <button type="button" class="text-button" data-show-inbox>Όλες οι συνομιλίες</button>
+        </div>
+        <button class="dialog__close" type="button" data-close-dialog aria-label="Κλείσιμο συνομιλίας">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </header>
+      <div class="chat-history" id="chat-history" tabindex="0" aria-label="Ιστορικό συνομιλίας">
+        <button class="text-button" type="button" id="chat-older" hidden>Παλαιότερα μηνύματα</button>
+        <p id="chat-status" role="status"></p>
+        <div id="chat-messages" role="log" aria-label="Μηνύματα" aria-live="polite"></div>
+      </div>
+      <form id="chat-form" class="chat-compose">
+        <p class="form-error" id="chat-error" role="alert" hidden></p>
+        <div class="chat-compose__row">
+          <textarea id="chat-text" class="input" rows="2" maxlength="2000" placeholder="Γράψτε ένα μήνυμα…" aria-label="Κείμενο μηνύματος" required></textarea>
+          <button class="btn btn--primary" id="chat-send" type="submit" aria-label="Αποστολή μηνύματος" disabled>
+            <span>Αποστολή</span><svg class="icon"><use href="#i-send"/></svg>
+          </button>
+        </div>
+        <small><svg class="icon icon--xs"><use href="#i-lock"/></svg>Μόνο οι δύο επιχειρήσεις βλέπουν τη συνομιλία.</small>
+      </form>
     </div>
   </dialog>
 

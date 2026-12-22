@@ -145,11 +145,10 @@ grant all privileges on table public.project_offers to service_role;
 grant all privileges on all sequences in schema public to service_role;
 
 -- Storage buckets used by the Edge Function.
--- profile-photos and project-photos are public (served as image URLs).
--- project-attachments is private; downloads go through the authenticated API.
+-- Only listing photos are public. Company logos and files require a session.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values
-  ('profile-photos', 'profile-photos', true, 1228800, array['image/jpeg', 'image/png', 'image/webp']),
+  ('profile-photos', 'profile-photos', false, 1228800, array['image/jpeg', 'image/png', 'image/webp']),
   ('project-photos', 'project-photos', true, 2097152, array['image/jpeg', 'image/png', 'image/webp']),
   ('project-attachments', 'project-attachments', false, 15728640, null)
 on conflict (id) do update

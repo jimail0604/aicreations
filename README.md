@@ -45,12 +45,16 @@ B2B πλατφόρμα έργων με πραγματική σύνδεση χρ�
 
 ### Αγγελίες με φωτογραφίες, αρχεία & προσφορές
 
+Οι επισκέπτες μπορούν να διαβάσουν ολόκληρη την αγγελία. Χωρίς ενεργή συνεδρία, το `GET /api/projects` επιστρέφει `company: { masked: true }`, `companyId: null` και μόνο το πλήθος των συνημμένων. Για το εταιρικό προφίλ, το λογότυπο και τα ονόματα των αρχείων απαιτείται σύνδεση. Το κείμενο και οι φωτογραφίες του έργου δημοσιεύονται όπως τα υποβάλλει η επιχείρηση.
+
 Κατά τη δημοσίευση έργου μπορείτε να προσθέσετε έως **6 φωτογραφίες** (JPG, PNG ή WebP) και έως **8 τεχνικά αρχεία** (PDF, DWG, DXF, STEP, STP, IGES, IGS, 3DM, ZIP, JPG, PNG) έως **15 MB** το καθένα.
 
 - Οι φωτογραφίες αγγελίας σερβίρονται δημόσια από το `/api/projects/photo/{id}` (τοπικά) ή από public Supabase Storage URL (cloud).
 - Η λήψη συνημμένων απαιτεί σύνδεση και γίνεται από το `/api/projects/{projectId}/attachments/{attachmentId}`. Χωρίς ενεργή συνεδρία το API επιστρέφει `401`.
 - Κάθε επιχείρηση μπορεί να υποβάλει **μία προσφορά ανά αγγελία** και να την ενημερώσει αργότερα χωρίς να αλλάξει ο αριθμός αναφοράς.
-- Στο προφίλ υπάρχουν δύο ενότητες: **«Οι αγγελίες μου»** με τις προσφορές που λάβατε και τα στοιχεία επικοινωνίας κάθε ενδιαφερόμενης εταιρείας, και **«Οι προσφορές μου»** με τις προσφορές που έχετε υποβάλει σε αγγελίες άλλων επιχειρήσεων.
+- Στο **«Οι αγγελίες μου»** εμφανίζονται οι προσφορές που λάβατε μαζί με επιλογές προβολής του εταιρικού προφίλ και αποστολής μηνύματος. Το **«Οι προσφορές μου»** περιλαμβάνει όσες έχετε υποβάλει.
+- Στα **«Μηνύματα»** εμφανίζονται οι συνομιλίες κατά σειρά πρόσφατης δραστηριότητας, με προεπισκόπηση και αριθμό αδιάβαστων. Η πρώτη αποστολή ξεκινά μία κοινή συνομιλία ανά ζεύγος επιχειρήσεων, ανεξάρτητα από την αγγελία. Κάθε μήνυμα δέχεται έως 2.000 χαρακτήρες (Enter για αποστολή, Shift+Enter για αλλαγή γραμμής).
+- Το ανοιχτό chat ελέγχει για νέα μηνύματα κάθε 5 δευτερόλεπτα. Το ιστορικό φορτώνεται ανά 50 μηνύματα. Η αυτόματη ανανέωση σταματά όταν η καρτέλα του browser δεν είναι ορατή.
 
 Στην τοπική έκδοση, τα συνημμένα μεταφορτώνονται σε δύο βήματα μέσω του API (`/attachments` με base64). Στην cloud έκδοση, το frontend χρησιμοποιεί πρώτα signed upload URL και απευθείας `PUT` στο Supabase Storage, με fallback στο τοπικό API όταν τρέχει ο PowerShell server.
 
@@ -65,6 +69,7 @@ B2B πλατφόρμα έργων με πραγματική σύνδεση χρ�
 - `dbo.ProjectPhotos` — φωτογραφίες αγγελιών ως binary.
 - `dbo.ProjectAttachments` — τεχνικά αρχεία αγγελιών ως binary.
 - `dbo.ProjectOffers` — αποθηκευμένες προσφορές, μία ανά έργο και επιχείρηση.
+- `dbo.ChatMessages` — κείμενο, αποστολέας, παραλήπτης, χρόνοι αποστολής και ανάγνωσης.
 
 Τα προφίλ, οι φωτογραφίες, τα αρχεία, οι αγγελίες και οι προσφορές παραμένουν μετά από reload ή επανεκκίνηση του server. Η migration προσθέτει αυτόματα τις νέες στήλες και τους νέους πίνακες σε υπάρχουσα βάση.
 
@@ -78,7 +83,7 @@ B2B πλατφόρμα έργων με πραγματική σύνδεση χρ�
 - Δημοσίευση αγγελιών με φωτογραφίες και τεχνικά αρχεία.
 - Λήψη συνημμένων από κάθε συνδεδεμένο εταιρικό προφίλ.
 - Persistent προσφορές με ενημέρωση, μετρητή και στοιχεία επικοινωνίας.
-- Dashboard με «Οι αγγελίες μου» και «Οι προσφορές μου».
+- Dashboard με «Οι αγγελίες μου», «Οι προσφορές μου» και «Μηνύματα».
 - Αποσύνδεση και προστασία των API endpoints με session cookie.
 
 ### Απαιτήσεις τοπικής λειτουργίας
@@ -106,7 +111,7 @@ Browser → https://<project>.pages.dev (ή custom domain)
         → Supabase Edge Function `api` (supabase/functions/api/index.ts)
               ├─ Supabase Postgres (πίνακες στο public schema, RLS κλειδωμένο)
               ├─ Supabase Storage:
-              │     profile-photos     (public, έως 1,2 MB)
+              │     profile-photos     (private, έως 1,2 MB)
               │     project-photos     (public, έως 2 MB)
               │     project-attachments (private, έως 15 MB)
               └─ Resend ή Brevo (προαιρετικά, για πραγματικά emails επαλήθευσης)
@@ -123,6 +128,7 @@ Browser → https://<project>.pages.dev (ή custom domain)
 | `public/_headers` | Βασικά security headers για τα στατικά αρχεία. |
 | `functions/api/[[path]].ts` | Cloudflare Pages Function proxy για `/api/*` → Supabase Edge Function. |
 | `supabase/migrations/20261215120000_init.sql` | Πίνακες, indexes, RLS/grants, Storage buckets, demo προφίλ. |
+| `supabase/migrations/20261222130000_company_chat.sql` | Ιδιωτικά μηνύματα (`chat_messages`) και λίστα συνομιλιών (`chat_inbox`). |
 | `supabase/functions/api/index.ts` | Ολόκληρο το API σε μία Edge Function (`api`). |
 | `supabase/config.toml` | Ρυθμίσεις Supabase CLI (`verify_jwt = false` για τη συνάρτηση `api`). |
 | `supabase/functions/.env.example` | Πρότυπο μεταβλητών για τοπική δοκιμή/email (χωρίς πραγματικά κλειδιά). |
@@ -134,9 +140,10 @@ Browser → https://<project>.pages.dev (ή custom domain)
 2. Από το μενού **SQL Editor → New query**, επικολλήστε ολόκληρο το περιεχόμενο του `supabase/migrations/20261215120000_init.sql` και πατήστε **Run**.
    - Δημιουργούνται οι πίνακες `profiles`, `sessions`, `profile_edit_tokens`, `projects`, `project_photos`, `project_attachments`, `project_offers`.
    - Ενεργοποιείται RLS χωρίς public policies και ανακαλούνται τα δικαιώματα από `anon`/`authenticated`. Πρόσβαση έχει μόνο το backend με το secret/service key.
-   - Δημιουργούνται τα buckets `profile-photos`, `project-photos` (public) και `project-attachments` (private).
+   - Δημιουργούνται τα buckets `project-photos` (public), `profile-photos` και `project-attachments` (private).
+   - Σε υπάρχον project, μετά την ενημέρωση της Edge Function `api`, εκτελέστε στο SQL Editor το `supabase/migrations/20261222120000_private_profile_photos.sql`. Έτσι τα λογότυπα χρειάζονται σύνδεση ακόμη και με απευθείας URL στο Storage.
    - Δημιουργείται το demo προφίλ `demo@archeton.gr` / `Demo1234!` με συμβατό PBKDF2-SHA256 hash.
-3. Το migration είναι σχεδιασμένο ώστε να μπορεί να ξαναεκτελεστεί χωρίς να σβήσει δεδομένα.
+3. Για το chat, σε νέο **ή υπάρχον** project, εκτελέστε στο **SQL Editor** το `supabase/migrations/20261222130000_company_chat.sql` πριν ενημερώσετε τη συνάρτηση `api`. Δεν χρειάζεται να επαναλάβετε το αρχικό migration.
 
 ### Βήμα 2 — Deploy της Edge Function `api`
 
@@ -227,7 +234,7 @@ git push -u origin main
 5. **Save and Deploy**. Αν είχατε ήδη κάνει deploy πριν προσθέσετε τη μεταβλητή, κάντε **Retry deployment** ώστε να εφαρμοστεί.
 6. Ανοίξτε τη διεύθυνση `https://<project>.pages.dev` και ελέγξτε:
    - `https://<project>.pages.dev/api/health` → `{"ok":true,...}`
-   - Σύνδεση με `demo@archeton.gr` / `Demo1234!`
+   - Αν υπάρχει ήδη λογαριασμός στη βάση, συνδεθείτε κανονικά· για καθαρό τοπικό έλεγχο χρησιμοποιήστε νέο λογαριασμό ή το demo seed της cloud έκδοσης (βλ. παρακάτω).
    - Εγγραφή νέου χρήστη και επαλήθευση email (demo code ή πραγματικό email)
    - Δημοσίευση έργου με φωτογραφία και συνημμένο
    - Λήψη συνημμένου μόνο μετά από σύνδεση
